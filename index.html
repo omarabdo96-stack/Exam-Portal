@@ -1397,6 +1397,12 @@
           <div class="form-group">
             <label class="field-label">قائمة المجموعات المتاحة للطالب (افصل بين المجموعات بفاصلة `,`)</label>
             <input type="text" id="cfgGroupsList" placeholder="Group A, Group B, Group C" />
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="importFromStudentManagement()">استيراد المجموعات من Student Management</button>
+              <input type="file" id="smsBackupFile" accept=".json,application/json" style="display: none;" onchange="importSmsBackupFile(event)" />
+              <span id="smsImportStatus" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;"></span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">بيجيب كل المجموعات بأسمائها (تانية وتالتة ثانوي) وأرقام الطلاب وأولياء الأمور وإعدادات Open-WA. لو الملفين مش مفتوحين من نفس المكان، هيطلب منك ملف الباك اب (Omar_Physics_Backup_….json) من زرار "تصدير نسخة احتياطية" في Student Management.</p>
           </div>
 
           <div class="form-group">
@@ -1451,28 +1457,35 @@
             <input type="text" id="cfgWaCountry" placeholder="20" style="max-width: 160px;" />
           </div>
 
-          <!-- Twilio WhatsApp API Settings -->
+          <!-- Open-WA WhatsApp Settings (same server as Student Management App) -->
           <div class="twilio-box">
             <h4 style="font-size: 0.98rem; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; gap: 7px;">
               <svg class="ico ico-sm" style="color: #059669;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              <span>إعدادات الإرسال الجماعي التلقائي عبر WhatsApp (Twilio API)</span>
+              <span>إرسال النتائج عبر واتساب (Open-WA — نفس سيرفر Student Management)</span>
             </h4>
             <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
-              أدخل بيانات حساب Twilio لإرسال رسائل النتائج للطلاب دفعة واحدة بضغطة زر واحدة من لوحة النتائج.
+              شغّل سيرفر Open-WA على الجهاز (نفس اللي بتستخدمه في Student Management) والنتائج هتتبعت منه مباشرة رسالة رسالة بفاصل عشوائي.
             </p>
             <div class="grid-3">
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">Twilio Account SID</label>
-                <input type="text" id="cfgTwilioSid" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" style="direction: ltr;" />
+                <label class="field-label">عنوان سيرفر Open-WA</label>
+                <input type="text" id="cfgOwaUrl" placeholder="http://localhost:2785" style="direction: ltr;" />
               </div>
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">Twilio Auth Token</label>
-                <input type="password" id="cfgTwilioToken" placeholder="••••••••••••••••••••••••••••••••" style="direction: ltr;" />
+                <label class="field-label">API key (لو حاطط واحد)</label>
+                <input type="password" id="cfgOwaKey" autocomplete="off" style="direction: ltr;" />
               </div>
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">Twilio WhatsApp From Number</label>
-                <input type="text" id="cfgTwilioFrom" placeholder="whatsapp:+14155238886" style="direction: ltr;" />
+                <label class="field-label">الفاصل بين الرسائل (ثانية: من - إلى)</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="number" id="cfgOwaMinDelay" min="3" value="8" />
+                  <input type="number" id="cfgOwaMaxDelay" min="3" value="18" />
+                </div>
               </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="owaTestConnection()">اختبار الاتصال</button>
+              <span id="owaConnStatus" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);"></span>
             </div>
           </div>
 
@@ -1617,7 +1630,7 @@
             </button>
             <button class="btn btn-wa btn-sm" onclick="openBulkSendModal()">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              <span>إرسال WhatsApp جماعي / Twilio</span>
+              <span>إرسال النتائج واتساب جماعي (Open-WA)</span>
             </button>
             <button class="btn btn-outline btn-sm" onclick="printReports(getSortedFilteredResults())">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -1627,6 +1640,26 @@
               <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
               <span>مسح كل نتائج هذا الامتحان</span>
             </button>
+          </div>
+
+          <!-- Paper exam versions (printable models with answer keys) -->
+          <div class="card" id="paperModelsCard" style="background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+              <strong style="font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
+                <svg class="ico ico-sm" style="color: var(--primary);" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>نماذج ورقية للطباعة (امتحان القاعة)</span>
+              </strong>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <label style="font-size: 0.86rem; font-weight: 700;">عدد النماذج</label>
+                <input type="number" id="paperModelCount" min="1" max="26" value="5" style="width: 80px; padding: 7px 10px; text-align: center; font-weight: 800;" />
+                <label style="font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                  <input type="checkbox" id="paperTwoCols" /> عمودين في الصفحة (ورق أقل)
+                </label>
+                <button class="btn btn-primary btn-sm" onclick="generatePaperModels()">توليد النماذج</button>
+              </div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">كل نموذج بيتولد عشوائياً بنفس طريقة امتحان الطالب (نفس توزيع الأسئلة على الدروس). اضغط PDF واختار "حفظ كـ PDF" من نافذة الطباعة.</p>
+            <div id="paperModelsList"></div>
           </div>
 
           <!-- Advanced Filters Bar (Group, Date, Score Range, Max Time, Sort, Search) -->
@@ -1783,7 +1816,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
         <strong style="font-size: 1.12rem; display: flex; align-items: center; gap: 8px;">
           <svg class="ico" style="color: #25d366;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-          <span>إرسال النتائج والإجابات للطلاب (Twilio API & WhatsApp)</span>
+          <span>إرسال النتائج والإجابات للطلاب (Open-WA)</span>
         </strong>
         <button class="btn btn-outline btn-sm" onclick="closeBulkSendModal()">إغلاق</button>
       </div>
@@ -1791,15 +1824,24 @@
       <div class="twilio-box">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div>
-            <strong style="font-size: 0.92rem;">إرسال جماعي فعلي تلقائي عبر Twilio WhatsApp API</strong>
-            <div style="font-size: 0.8rem; color: var(--text-muted);" id="twilioStatusHint">يرسل الرسائل لكل الطلاب المفلترين في القائمة تلقائياً دفعة واحدة.</div>
+            <strong style="font-size: 0.92rem;">إرسال جماعي تلقائي عبر Open-WA</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="owaBulkHint">بيبعت النتيجة لكل الطلاب المفلترين في القائمة، رسالة رسالة بفاصل عشوائي.</div>
           </div>
-          <button class="btn btn-wa btn-sm" id="btnSendTwilioBulk" onclick="sendBulkViaTwilio()">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            <span>إرسال جماعي فعلي الآن (Twilio)</span>
-          </button>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <label style="font-size: 0.84rem; font-weight: 700;">ابعت لـ</label>
+            <select id="owaWho" onchange="renderBulkList()" style="width: auto; padding: 6px 10px;">
+              <option value="student">الطالب</option>
+              <option value="parent">ولي الأمر</option>
+              <option value="both">الطالب وولي الأمر</option>
+            </select>
+            <button class="btn btn-wa btn-sm" id="btnSendOwaBulk" onclick="sendBulkViaOpenWA()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span>إرسال جماعي الآن (Open-WA)</span>
+            </button>
+            <button class="btn btn-danger btn-sm" id="btnStopOwaBulk" onclick="stopOwaBulk()" style="display: none;">إيقاف</button>
+          </div>
         </div>
-        <div id="twilioProgressLog" style="margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--primary); display: none;"></div>
+        <div id="owaProgressLog" style="margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--primary); display: none;"></div>
       </div>
 
       <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
@@ -2232,9 +2274,11 @@
       adminPass: '969696',
       scriptUrl: 'https://script.google.com/macros/s/AKfycbxoWusKsbKvZB1pvOcssH-8ZzLIsHWUvrmpJFcmy4ZweUNkEKr9j9AtPOULgNtq1i4z3g/exec',
       waCountryCode: '20',
-      twilioSid: '',
-      twilioToken: '',
-      twilioFrom: '',
+      groupGrades: {},
+      owaUrl: 'http://localhost:2785',
+      owaKey: '',
+      owaMinDelay: 8,
+      owaMaxDelay: 18,
       imageCrop: { l: 10, t: 0, r: 0, b: 0 },
       questions: [
         {
@@ -2286,6 +2330,21 @@
       isFinished: false
     };
 
+    // Open-WA settings saved by Student Management App (same browser + same origin only)
+    function adoptSmsOwaSettings(target, force) {
+      try {
+        const raw = localStorage.getItem('owa_settings_v1');
+        if (!raw) return false;
+        const st = JSON.parse(raw) || {};
+        if (!force && target.owaKey) return false;
+        if (st.url) target.owaUrl = String(st.url).trim();
+        if (st.key) target.owaKey = String(st.key).trim();
+        if (st.minDelay) target.owaMinDelay = Number(st.minDelay) || target.owaMinDelay;
+        if (st.maxDelay) target.owaMaxDelay = Number(st.maxDelay) || target.owaMaxDelay;
+        return true;
+      } catch (e) { return false; }
+    }
+
     function loadConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2296,6 +2355,7 @@
         if (!merged.adminPass || merged.adminPass === '1234') merged.adminPass = DEFAULT_CONFIG.adminPass;
         if (!merged.brandName) merged.brandName = DEFAULT_CONFIG.brandName;
         if (!merged.scriptUrl && DEFAULT_CONFIG.scriptUrl) merged.scriptUrl = DEFAULT_CONFIG.scriptUrl;
+        adoptSmsOwaSettings(merged, false);
         return merged;
       } catch (e) {
         return structuredClone(DEFAULT_CONFIG);
@@ -2380,11 +2440,24 @@
         : DEFAULT_CONFIG.groups;
 
       selectEl.innerHTML = '<option value="" disabled selected>اختر المجموعة...</option>';
-      groups.forEach((grp) => {
-        const opt = document.createElement('option');
-        opt.value = grp;
-        opt.textContent = grp;
-        selectEl.appendChild(opt);
+      const grades = config.groupGrades || {};
+      const sections = [['3rd', 'تالتة ثانوي'], ['2nd', 'تانية ثانوي'], ['1st', 'أولى ثانوي'], ['', '']];
+      const hasGrades = groups.some((g) => grades[g]);
+      sections.forEach(([gr, label]) => {
+        const list = hasGrades ? groups.filter((g) => (grades[g] || '') === gr || (gr === '' && !['3rd', '2nd', '1st'].includes(grades[g] || ''))) : (gr === '' ? groups : []);
+        if (!list.length) return;
+        let parent = selectEl;
+        if (hasGrades && label) {
+          parent = document.createElement('optgroup');
+          parent.label = label;
+          selectEl.appendChild(parent);
+        }
+        list.forEach((grp) => {
+          const opt = document.createElement('option');
+          opt.value = grp;
+          opt.textContent = grp;
+          parent.appendChild(opt);
+        });
       });
 
       if (groups.includes(currentVal)) {
@@ -2488,6 +2561,7 @@
         examTitle: config.examTitle,
         examType: config.examType,
         groups: config.groups,
+        groupGrades: config.groupGrades || {},
         examDesc: config.examDesc,
         instructions: config.instructions,
         timerMode: config.timerMode,
@@ -2505,13 +2579,13 @@
       if (!bundle || typeof bundle !== 'object') return;
       const keepScriptUrl = config.scriptUrl || bundle.scriptUrl || DEFAULT_CONFIG.scriptUrl || '';
       const keepAdminPass = config.adminPass || DEFAULT_CONFIG.adminPass;
-      const keepTwilio = { twilioSid: config.twilioSid || '', twilioToken: config.twilioToken || '', twilioFrom: config.twilioFrom || '' };
+      const keepOwa = { owaUrl: config.owaUrl || DEFAULT_CONFIG.owaUrl, owaKey: config.owaKey || '', owaMinDelay: config.owaMinDelay || 8, owaMaxDelay: config.owaMaxDelay || 18 };
       const resolvedLogo = DEFAULT_CONFIG.logoUrl;
       const resolvedBrand = bundle.brandName || config.brandName || DEFAULT_CONFIG.brandName;
       config = {
         ...structuredClone(DEFAULT_CONFIG),
         ...bundle,
-        ...keepTwilio,
+        ...keepOwa,
         brandName: resolvedBrand,
         logoUrl: resolvedLogo,
         scriptUrl: keepScriptUrl,
@@ -2686,10 +2760,11 @@
       const keepBrand = config.brandName || DEFAULT_CONFIG.brandName;
       const keepLogo = DEFAULT_CONFIG.logoUrl;
       const keepGroups = config.groups;
-      const keepTwilio = { twilioSid: config.twilioSid || '', twilioToken: config.twilioToken || '', twilioFrom: config.twilioFrom || '' };
+      const keepGrades = config.groupGrades || {};
+      const keepOwa = { owaUrl: config.owaUrl || DEFAULT_CONFIG.owaUrl, owaKey: config.owaKey || '', owaMinDelay: config.owaMinDelay || 8, owaMaxDelay: config.owaMaxDelay || 18 };
       config = {
         ...structuredClone(DEFAULT_CONFIG),
-        ...keepTwilio,
+        ...keepOwa,
         examCode: '',
         examTitle: 'امتحان جديد',
         questions: [],
@@ -2698,7 +2773,8 @@
         adminPass: keepPass,
         brandName: keepBrand,
         logoUrl: keepLogo,
-        groups: keepGroups
+        groups: keepGroups,
+        groupGrades: keepGrades
       };
       saveConfig();
       applyBrandingToUI();
@@ -3262,6 +3338,8 @@
       if (tabId === 'tabQuestions') {
         renderFormQuotasUI();
         renderQuestionBank();
+      } else if (tabId === 'tabResults') {
+        renderPaperModels();
       } else if (tabId === 'tabExams' && config.scriptUrl) {
         refreshExamsListFromSheet();
       }
@@ -3283,9 +3361,11 @@
       document.getElementById('cfgAdminPass').value = config.adminPass;
       document.getElementById('cfgScriptUrl').value = config.scriptUrl;
       document.getElementById('cfgWaCountry').value = config.waCountryCode || '20';
-      document.getElementById('cfgTwilioSid').value = config.twilioSid || '';
-      document.getElementById('cfgTwilioToken').value = config.twilioToken || '';
-      document.getElementById('cfgTwilioFrom').value = config.twilioFrom || '';
+      document.getElementById('cfgOwaUrl').value = config.owaUrl || DEFAULT_CONFIG.owaUrl;
+      document.getElementById('cfgOwaKey').value = config.owaKey || '';
+      document.getElementById('cfgOwaMinDelay').value = config.owaMinDelay || 8;
+      document.getElementById('cfgOwaMaxDelay').value = config.owaMaxDelay || 18;
+      updateSmsImportStatus();
       const ic = config.imageCrop || { l: 10, t: 0, r: 0, b: 0 };
       document.getElementById('impCropL').value = ic.l || 0;
       document.getElementById('impCropT').value = ic.t || 0;
@@ -3313,9 +3393,9 @@
       config.adminPass = document.getElementById('cfgAdminPass').value.trim() || DEFAULT_CONFIG.adminPass;
       config.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
       config.waCountryCode = (document.getElementById('cfgWaCountry').value || '20').replace(/\D/g, '') || '20';
-      config.twilioSid = document.getElementById('cfgTwilioSid').value.trim();
-      config.twilioToken = document.getElementById('cfgTwilioToken').value.trim();
-      config.twilioFrom = document.getElementById('cfgTwilioFrom').value.trim();
+      readOwaInputs();
+      const gg = config.groupGrades || {};
+      config.groupGrades = Object.fromEntries(config.groups.filter((g) => gg[g]).map((g) => [g, gg[g]]));
 
       saveConfig();
       applyBrandingToUI();
@@ -4159,16 +4239,30 @@
       showToast('تمت إعادة ضبط حالة الإرسال');
     }
 
-    function sendWhatsApp(ri) {
+    async function sendWhatsApp(ri, forceWaMe = false) {
       const r = fetchedResults[ri];
       if (!r) return;
-      const phone = normalizePhoneForWa(r.phone);
-      if (!phone) {
-        showToast('رقم هاتف الطالب غير صالح أو غير مسجل');
+      const who = (document.getElementById('owaWho') || {}).value || 'student';
+      const phones = getRecipientPhones(r, who);
+      if (!phones.length) {
+        showToast(who === 'parent' ? 'رقم ولي الأمر مش موجود — استورد من Student Management الأول' : 'رقم هاتف الطالب غير صالح أو غير مسجل');
         return;
       }
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildStudentMessage(r))}`, '_blank', 'noopener');
-      markSent(r);
+      const text = buildStudentMessage(r);
+      if (!forceWaMe && owaConfigured()) {
+        try {
+          for (const ph of phones) await owaCall('sendText', { to: `${ph}@c.us`, text });
+          markSent(r);
+          showToast(`تم الإرسال لـ ${r.studentName} عبر Open-WA ✓`);
+        } catch (e) {
+          showToast('Open-WA: ' + e.message + ' — هيتفتح واتساب العادي');
+          window.open(`https://wa.me/${phones[0]}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+          markSent(r);
+        }
+      } else {
+        window.open(`https://wa.me/${phones[0]}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        markSent(r);
+      }
       if (document.getElementById('bulkSendModal').classList.contains('open')) renderBulkList();
     }
 
@@ -4196,106 +4290,263 @@
       document.getElementById('bulkSendModal').classList.remove('open');
     }
 
-    /* ---------------- Actual Bulk WhatsApp Sending via Twilio API ---------------- */
-    async function sendBulkViaTwilio() {
-      const sid = (config.twilioSid || '').trim();
-      const token = (config.twilioToken || '').trim();
-      let fromNum = (config.twilioFrom || '').trim();
+    /* ---------------- Student Management App import (groups + phones) ---------------- */
+    const SMS_DIR_KEY = 'smart_exam_sms_directory_v1';
+    const SMS_STATE_KEYS = ['omar_physics_tracker_v2', 'omar_physics_tracker_v1'];
 
-      if (!sid || !token || !fromNum) {
-        showToast('أدخل بيانات Twilio (Account SID, Auth Token, From Number) في تبويب الإعدادات أولاً');
+    function readSmsDirectory() {
+      try { return JSON.parse(localStorage.getItem(SMS_DIR_KEY) || 'null'); } catch (e) { return null; }
+    }
+
+    function updateSmsImportStatus() {
+      const el = document.getElementById('smsImportStatus');
+      if (!el) return;
+      const d = readSmsDirectory();
+      el.textContent = d ? `آخر استيراد: ${new Date(d.importedAt).toLocaleString('ar-EG')} — ${d.groupCount} مجموعة، ${Object.keys(d.students || {}).length} طالب` : '';
+    }
+
+    function applySmsState(state, sourceLabel) {
+      if (!state || !Array.isArray(state.groups) || !Array.isArray(state.students)) {
+        showToast('الملف ده مش نسخة احتياطية من Student Management');
+        return false;
+      }
+      const order = { '3rd': 0, '2nd': 1, '1st': 2 };
+      const groups = state.groups
+        .filter((g) => g && String(g.name || '').trim())
+        .sort((a, b) => (order[a.grade] ?? 9) - (order[b.grade] ?? 9));
+      if (!groups.length) { showToast('مفيش مجموعات في Student Management'); return false; }
+
+      const names = [];
+      const grades = {};
+      groups.forEach((g) => {
+        const n = String(g.name).trim();
+        if (!names.includes(n)) names.push(n);
+        if (g.grade) grades[n] = g.grade;
+      });
+      const groupNameById = Object.fromEntries(groups.map((g) => [g.id, String(g.name).trim()]));
+
+      const students = {};
+      state.students.forEach((st) => {
+        const id = String(st.id || '').replace(/\s+/g, '').toUpperCase();
+        if (!id) return;
+        students[id] = {
+          name: st.name || '',
+          studentPhone: String(st.studentPhone || ''),
+          parentPhone: String(st.parentPhone || ''),
+          group: groupNameById[st.groupId] || ''
+        };
+      });
+
+      config.groups = names;
+      config.groupGrades = grades;
+      saveConfig();
+      try {
+        localStorage.setItem(SMS_DIR_KEY, JSON.stringify({ importedAt: Date.now(), source: sourceLabel, groupCount: names.length, students }));
+      } catch (e) {}
+      const owaAdopted = adoptSmsOwaSettings(config, true);
+      if (owaAdopted) saveConfig();
+
+      if (isAdminAuthenticated) populateAdminInputs();
+      populateStudentGroupDropdown();
+      populateGroupFilter();
+      updateSmsImportStatus();
+      SoundFX.playSuccessChime();
+      const n2 = names.filter((n) => grades[n] === '2nd').length;
+      const n3 = names.filter((n) => grades[n] === '3rd').length;
+      showToast(`تم استيراد ${names.length} مجموعة (تالتة: ${n3} • تانية: ${n2}) و ${Object.keys(students).length} طالب ✓ — احفظ الامتحان على الشيت عشان يوصل للطلاب`);
+      return true;
+    }
+
+    function importFromStudentManagement() {
+      for (const k of SMS_STATE_KEYS) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const st = JSON.parse(raw);
+            if (st && Array.isArray(st.groups) && st.groups.length) {
+              applySmsState(st, 'browser');
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+      showToast('اختار ملف الباك اب من Student Management (Omar_Physics_Backup_….json)');
+      document.getElementById('smsBackupFile').click();
+    }
+
+    function importSmsBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { applySmsState(JSON.parse(reader.result), file.name); }
+        catch (e) { showToast('الملف مش JSON صالح'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function smsLookup(studentId) {
+      const d = readSmsDirectory();
+      if (!d || !d.students) return null;
+      return d.students[String(studentId || '').replace(/\s+/g, '').toUpperCase()] || null;
+    }
+
+    function getRecipientPhones(r, who) {
+      const sms = smsLookup(r.studentId);
+      const stu = normalizePhoneForWa(r.phone) || (sms ? normalizePhoneForWa(sms.studentPhone) : '');
+      const par = sms ? normalizePhoneForWa(sms.parentPhone) : '';
+      const list = who === 'parent' ? [par] : (who === 'both' ? [stu, par] : [stu]);
+      return [...new Set(list.filter(Boolean))];
+    }
+
+    /* ---------------- Open-WA gateway (same REST API as Student Management) ---------------- */
+    const OWA = { id: null, stop: false, running: false };
+
+    function readOwaInputs() {
+      const el = (id) => document.getElementById(id);
+      if (!el('cfgOwaUrl')) return;
+      config.owaUrl = el('cfgOwaUrl').value.trim() || DEFAULT_CONFIG.owaUrl;
+      config.owaKey = el('cfgOwaKey').value.trim();
+      config.owaMinDelay = Math.max(3, Number(el('cfgOwaMinDelay').value) || 8);
+      config.owaMaxDelay = Math.max(config.owaMinDelay, Number(el('cfgOwaMaxDelay').value) || 18);
+    }
+
+    function owaBase() { return String(config.owaUrl || '').trim().replace(/\/+$/, ''); }
+    function owaConfigured() { return !!owaBase(); }
+
+    async function owaRequest(path, method, body) {
+      const base = owaBase();
+      if (!base) throw new Error('اكتب عنوان سيرفر Open-WA في الإعدادات');
+      const headers = { 'Content-Type': 'application/json' };
+      if (config.owaKey) headers['X-API-Key'] = config.owaKey;
+      let res;
+      try {
+        res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+      } catch (e) {
+        throw new Error('مش قادر أوصل للسيرفر (اتأكد إنه شغال وإن ملف .env فيه CORS_ORIGINS=*)');
+      }
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch (_) {}
+      if (res.status === 401 || res.status === 403) throw new Error('الـ API key غلط أو ناقص');
+      if (!res.ok) {
+        let msg = json && (json.message || json.error);
+        if (Array.isArray(msg)) msg = msg.join(' - ');
+        throw new Error(msg || `خطأ من السيرفر (${res.status})`);
+      }
+      return json;
+    }
+
+    async function owaReadySession(force) {
+      if (OWA.id && !force) return OWA.id;
+      const json = await owaRequest('/api/sessions', 'GET');
+      const list = Array.isArray(json) ? json : ((json && (json.data || json.items || json.sessions)) || []);
+      if (!list.length) throw new Error('السيرفر شغال بس مفيش جلسة واتساب — اعمل جلسة من الداشبورد واربطها بالموبايل');
+      const ready = list.find((x) => x.status === 'ready');
+      if (!ready) throw new Error(`الجلسة مش جاهزة (الحالة: ${(list[0] && list[0].status) || 'غير معروفة'})`);
+      OWA.id = ready.id;
+      OWA.phone = ready.phone || ready.name || '';
+      return OWA.id;
+    }
+
+    async function owaCall(method, args) {
+      if (method !== 'sendText') throw new Error('أمر غير مدعوم');
+      const sid = await owaReadySession(false);
+      try {
+        return await owaRequest(`/api/sessions/${encodeURIComponent(sid)}/messages/send-text`, 'POST', { chatId: args.to, text: args.text });
+      } catch (e) {
+        OWA.id = null;
+        throw e;
+      }
+    }
+
+    async function owaTestConnection() {
+      readOwaInputs();
+      saveConfig();
+      const el = document.getElementById('owaConnStatus');
+      el.style.color = 'var(--text-muted)';
+      el.textContent = 'جاري الاختبار...';
+      try {
+        await owaReadySession(true);
+        el.style.color = '#059669';
+        el.textContent = `متصل ✓ — الجلسة جاهزة${OWA.phone ? ' (' + OWA.phone + ')' : ''}`;
+      } catch (e) {
+        el.style.color = '#dc2626';
+        el.textContent = e.message;
+      }
+    }
+
+    function stopOwaBulk() { OWA.stop = true; }
+
+    async function owaWait(ms, logEl, prefix) {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        if (OWA.stop) return;
+        logEl.textContent = `${prefix} — الرسالة الجاية بعد ${Math.ceil((end - Date.now()) / 1000)} ث`;
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+
+    async function sendBulkViaOpenWA() {
+      if (OWA.running) return;
+      if (!owaConfigured()) {
+        showToast('اضبط سيرفر Open-WA من تبويب الإعدادات الأول');
         return;
       }
-      if (!fromNum.startsWith('whatsapp:')) {
-        fromNum = 'whatsapp:' + (fromNum.startsWith('+') ? fromNum : '+' + fromNum);
-      }
-
+      const who = document.getElementById('owaWho').value;
       const onlyUnsent = document.getElementById('bulkOnlyUnsent').checked;
-      let targets = getSortedFilteredResults().filter((r) => !!normalizePhoneForWa(r.phone));
+      let targets = getSortedFilteredResults().filter((r) => getRecipientPhones(r, who).length);
       if (onlyUnsent) targets = targets.filter((r) => !isSent(r));
-
       if (!targets.length) {
         showToast('لا يوجد طلاب بأرقام صالحة للإرسال في القائمة الحالية');
         return;
       }
+      if (!confirm(`هيتم إرسال النتائج عبر Open-WA لـ ${targets.length} طالب. نكمل؟`)) return;
 
-      if (!confirm(`سيتم إرسال نتائج الامتحان عبر WhatsApp (Twilio API) إلى ${targets.length} طالب تلقائياً. هل تريد المتابعة؟`)) {
+      const btn = document.getElementById('btnSendOwaBulk');
+      const stopBtn = document.getElementById('btnStopOwaBulk');
+      const logEl = document.getElementById('owaProgressLog');
+      OWA.running = true; OWA.stop = false;
+      btn.disabled = true; stopBtn.style.display = '';
+      logEl.style.display = 'block';
+      logEl.textContent = 'جاري التأكد من جلسة واتساب...';
+
+      try {
+        await owaReadySession(true);
+      } catch (e) {
+        logEl.textContent = 'Open-WA: ' + e.message;
+        OWA.running = false; btn.disabled = false; stopBtn.style.display = 'none';
         return;
       }
 
-      const btn = document.getElementById('btnSendTwilioBulk');
-      const logEl = document.getElementById('twilioProgressLog');
-      btn.disabled = true;
-      logEl.style.display = 'block';
-
-      let sentCount = 0;
-      let failCount = 0;
-      const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`;
-      const authHeader = 'Basic ' + btoa(`${sid}:${token}`);
-
+      let sentCount = 0, failCount = 0;
+      const minD = Math.max(3, Number(config.owaMinDelay) || 8);
+      const maxD = Math.max(minD, Number(config.owaMaxDelay) || 18);
       for (let i = 0; i < targets.length; i++) {
+        if (OWA.stop) break;
         const r = targets[i];
-        const phone = normalizePhoneForWa(r.phone);
-        const toWhatsApp = `whatsapp:+${phone}`;
-        const bodyText = buildStudentMessage(r);
-
-        logEl.textContent = `جاري الإرسال (${i + 1} / ${targets.length}) إلى ${r.studentName} (${phone})...`;
-
-        try {
-          const formBody = new URLSearchParams({
-            From: fromNum,
-            To: toWhatsApp,
-            Body: bodyText
-          });
-
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Authorization': authHeader,
-              'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: formBody.toString()
-          });
-
-          if (res.ok) {
-            sentCount++;
-            markSent(r);
-          } else {
-            failCount++;
-          }
-        } catch (err) {
-          // Fallback relay via Google Apps Script if CORS blocks direct browser call to Twilio
-          if (config.scriptUrl) {
-            try {
-              await fetch(config.scriptUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                  action: 'sendTwilioWhatsApp',
-                  twilioSid: sid,
-                  twilioToken: token,
-                  from: fromNum,
-                  to: toWhatsApp,
-                  body: bodyText
-                })
-              });
-              sentCount++;
-              markSent(r);
-            } catch (e2) {
-              failCount++;
-            }
-          } else {
-            failCount++;
-          }
+        const phones = getRecipientPhones(r, who);
+        const text = buildStudentMessage(r);
+        logEl.textContent = `جاري الإرسال (${i + 1} / ${targets.length}) إلى ${r.studentName}...`;
+        let ok = true;
+        for (const ph of phones) {
+          try { await owaCall('sendText', { to: `${ph}@c.us`, text }); }
+          catch (e) { ok = false; logEl.textContent = `تعذر الإرسال لـ ${r.studentName}: ${e.message}`; }
         }
+        if (ok) { sentCount++; markSent(r); } else failCount++;
         renderBulkList();
+        if (i < targets.length - 1 && !OWA.stop) {
+          const ms = (minD + Math.random() * (maxD - minD)) * 1000;
+          await owaWait(ms, logEl, `تم ${sentCount} من ${targets.length}`);
+        }
       }
 
-      btn.disabled = false;
-      logEl.textContent = `اكتمل الإرسال الجماعي: تم إرسال ${sentCount} رسالة بنجاح${failCount ? ` — تعذر إرسال ${failCount}` : ''} ✓`;
-      SoundFX.playSuccessChime();
-      showToast(`تم إرسال ${sentCount} رسالة عبر Twilio ✓`);
+      OWA.running = false;
+      btn.disabled = false; stopBtn.style.display = 'none';
+      logEl.textContent = `${OWA.stop ? 'اتوقف الإرسال' : 'اكتمل الإرسال الجماعي'}: تم إرسال ${sentCount}${failCount ? ` — تعذر ${failCount}` : ''} ✓`;
+      if (sentCount) SoundFX.playSuccessChime();
+      showToast(`تم إرسال ${sentCount} رسالة عبر Open-WA ✓`);
     }
 
     function renderBulkList() {
@@ -4309,18 +4560,20 @@
       }
       box.innerHTML = rows.map((r) => {
         const ri = fetchedResults.indexOf(r);
-        const phoneOk = !!normalizePhoneForWa(r.phone);
+        const who = (document.getElementById('owaWho') || {}).value || 'student';
+        const phones = getRecipientPhones(r, who);
+        const phoneOk = phones.length > 0;
         return `
           <div class="q-bank-item">
             <div>
               <strong>${escapeXml(r.studentName)}</strong> <span class="badge-topic">${escapeXml(r.studentId)}</span>
               <div style="font-size:0.84rem; color: var(--text-muted); margin-top:3px;">
-                ${escapeXml(r.groupName)} • ${r.score}/${r.totalQuestions} (${r.percentage}%) • ${escapeXml(r.phone || 'بدون رقم')}
+                ${escapeXml(r.groupName)} • ${r.score}/${r.totalQuestions} (${r.percentage}%) • ${escapeXml(phones.join(' / ') || 'بدون رقم')}
               </div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               ${isSent(r) ? '<span class="badge-sent">تم الإرسال ✓</span>' : '<span class="badge-unsent">لم يُرسل</span>'}
-              <button class="btn btn-wa btn-sm" ${phoneOk ? '' : 'disabled'} onclick="sendWhatsApp(${ri})">واتساب</button>
+              <button class="btn btn-wa btn-sm" ${phoneOk ? '' : 'disabled'} onclick="sendWhatsApp(${ri})">إرسال</button>
               <button class="btn btn-outline btn-sm" onclick="openStudentAnswers(${ri})">عرض</button>
               <button class="btn btn-outline btn-sm" onclick="printReports([fetchedResults[${ri}]])">PDF</button>
             </div>
@@ -4329,12 +4582,201 @@
     }
 
     function openNextUnsent() {
-      const next = getSortedFilteredResults().find((r) => !isSent(r) && normalizePhoneForWa(r.phone));
+      const who = (document.getElementById('owaWho') || {}).value || 'student';
+      const next = getSortedFilteredResults().find((r) => !isSent(r) && getRecipientPhones(r, who).length);
       if (!next) {
         showToast('تم الإرسال لجميع الطلاب في القائمة ✓');
         return;
       }
-      sendWhatsApp(fetchedResults.indexOf(next));
+      sendWhatsApp(fetchedResults.indexOf(next), true);
+    }
+
+    /* ---------------- Paper Exam Models (printable versions + answer keys) ---------------- */
+    const PAPER_KEY = 'smart_exam_paper_models_v1';
+
+    function paperStoreKey() { return `${config.examCode || 'MAIN'}|${config.examTitle || ''}`; }
+
+    function readPaperModels() {
+      try {
+        const all = JSON.parse(localStorage.getItem(PAPER_KEY) || '{}');
+        return all[paperStoreKey()] || null;
+      } catch (e) { return null; }
+    }
+
+    function writePaperModels(data) {
+      try {
+        const all = JSON.parse(localStorage.getItem(PAPER_KEY) || '{}');
+        all[paperStoreKey()] = data;
+        localStorage.setItem(PAPER_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
+
+    function paperModelLabel(i) { return String(i + 1); }
+
+    function generatePaperModels() {
+      const count = Math.max(1, Math.min(26, Number(document.getElementById('paperModelCount').value || 5)));
+      if (!(config.questions || []).length) {
+        showToast('لا توجد أسئلة في بنك الأسئلة');
+        return;
+      }
+      const existing = readPaperModels();
+      if (existing && existing.models && existing.models.length && !confirm('هيتم توليد نماذج جديدة بدل النماذج الحالية. متأكد؟')) return;
+
+      const models = [];
+      const seen = new Set();
+      for (let i = 0; i < count; i++) {
+        let ids = [];
+        // try a few times so no two models come out in the exact same order
+        for (let t = 0; t < 8; t++) {
+          ids = buildDistributedExamQuestions().map((q) => String(q.id));
+          if (!seen.has(ids.join(','))) break;
+        }
+        seen.add(ids.join(','));
+        models.push({ label: paperModelLabel(i), ids });
+      }
+      writePaperModels({ createdAt: Date.now(), models });
+      renderPaperModels();
+      SoundFX.playSuccessChime();
+      showToast(`تم توليد ${count} نماذج ✓`);
+    }
+
+    function resolvePaperModel(m) {
+      const byId = new Map((config.questions || []).map((q) => [String(q.id), q]));
+      return m.ids.map((id) => byId.get(id)).filter(Boolean);
+    }
+
+    function renderPaperModels() {
+      const box = document.getElementById('paperModelsList');
+      if (!box) return;
+      const data = readPaperModels();
+      if (!data || !data.models || !data.models.length) {
+        box.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">لسه مفيش نماذج. حدد العدد واضغط "توليد النماذج".</p>';
+        return;
+      }
+      const when = new Date(data.createdAt).toLocaleString('ar-EG');
+      box.innerHTML = `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:0.82rem; color: var(--text-muted);">
+          <span>آخر توليد: ${escapeXml(when)}</span>
+          <button class="btn btn-outline btn-sm" onclick="printAllPaperKeys()">كل مفاتيح الإجابة في صفحة واحدة</button>
+        </div>` + data.models.map((m, i) => {
+        const qs = resolvePaperModel(m);
+        const missing = m.ids.length - qs.length;
+        return `
+          <div class="q-bank-item">
+            <div>
+              <strong>نموذج ${escapeXml(m.label)}</strong>
+              <span class="badge-topic">${qs.length} سؤال</span>
+              ${missing ? `<span style="color: var(--danger, #dc2626); font-size: 0.8rem; font-weight: 700;"> — ${missing} سؤال اتمسح من البنك</span>` : ''}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="printPaperModel(${i}, 'questions')">PDF الأسئلة</button>
+              <button class="btn btn-success btn-sm" onclick="printPaperModel(${i}, 'key')">PDF الإجابات</button>
+              <button class="btn btn-outline btn-sm" onclick="printPaperModel(${i}, 'both')">الأسئلة + الإجابات</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function paperDocShell(title, body, twoCols) {
+      return `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeXml(title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 7mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Cairo', Tahoma, Arial, sans-serif; color: #000; font-size: 11px; line-height: 1.25; }
+  .hd { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; margin-bottom: 3px; }
+  .hd b { font-size: 12px; }
+  .stu { font-size: 11px; margin-bottom: 4px; }
+  .qs { ${twoCols ? 'column-count: 2; column-gap: 5mm;' : ''} }
+  .q { break-inside: avoid; page-break-inside: avoid; margin: 0 0 2px; display: flex; gap: 3px; align-items: flex-start; }
+  .q .n { font-weight: 900; font-size: 11px; min-width: 16px; }
+  .q img { display: block; max-width: 100%; height: auto; flex: 1; min-width: 0; }
+  .doc { page-break-after: always; }
+  .doc:last-child { page-break-after: auto; }
+  .key { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0; margin-top: 2px; direction: ltr; }
+  .key div { font-size: 12px; padding: 1px 3px; direction: ltr; text-align: left; }
+  .key b { font-weight: 900; }
+  .kt { font-size: 12px; font-weight: 900; margin: 4px 0 1px; }
+</style></head><body>${body}
+<script>
+  window.addEventListener('load', function () {
+    var imgs = Array.prototype.slice.call(document.images);
+    Promise.all(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }))
+      .then(function () { setTimeout(function () { window.print(); }, 250); });
+  });
+<\/script>
+</body></html>`;
+    }
+
+    function paperHeaderHtml(m, n, isKey) {
+      return `
+        <div class="hd">
+          <b>${escapeXml(config.brandName)}</b>
+          <span>${escapeXml(config.examTitle)}</span>
+          <b>نموذج (${escapeXml(m.label)})${isKey ? ' — الإجابات' : ''}</b>
+          <span>عدد الأسئلة: ${n}</span>
+        </div>`;
+    }
+
+    function paperQuestionsHtml(m, qs) {
+      const items = qs.map((q, i) => `<div class="q"><span class="n">${i + 1})</span><img src="${getSafeImageSrc(q, i)}" alt="" /></div>`).join('');
+      return `
+        <section class="doc">
+          ${paperHeaderHtml(m, qs.length, false)}
+          <div class="stu">الاسم: ........................................ &nbsp; الكود: .............. &nbsp; المجموعة: ..............</div>
+          <div class="qs">${items}</div>
+        </section>`;
+    }
+
+    function paperKeyGrid(qs) {
+      return `<div class="key">${qs.map((q, i) => `<div>${i + 1}- <b>${escapeXml(q.correct || '—')}</b></div>`).join('')}</div>`;
+    }
+
+    function paperKeyHtml(m, qs) {
+      return `
+        <section class="doc">
+          ${paperHeaderHtml(m, qs.length, true)}
+          ${paperKeyGrid(qs)}
+        </section>`;
+    }
+
+    function openPrintWindow(html) {
+      const w = window.open('', '_blank');
+      if (!w) {
+        showToast('المتصفح منع النافذة المنبثقة — اسمح بها ثم أعد المحاولة');
+        return;
+      }
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    }
+
+    function printPaperModel(i, mode) {
+      const data = readPaperModels();
+      const m = data && data.models && data.models[i];
+      if (!m) { showToast('النموذج غير موجود — ولّد النماذج من جديد'); return; }
+      const qs = resolvePaperModel(m);
+      if (!qs.length) { showToast('أسئلة النموذج مش موجودة في البنك'); return; }
+      const twoCols = document.getElementById('paperTwoCols').checked;
+      let body = '';
+      if (mode === 'questions' || mode === 'both') body += paperQuestionsHtml(m, qs);
+      if (mode === 'key' || mode === 'both') body += paperKeyHtml(m, qs);
+      const suffix = mode === 'key' ? 'الإجابات' : (mode === 'both' ? 'أسئلة وإجابات' : 'الأسئلة');
+      openPrintWindow(paperDocShell(`${config.examTitle} - نموذج ${m.label} - ${suffix}`, body, twoCols));
+    }
+
+    function printAllPaperKeys() {
+      const data = readPaperModels();
+      if (!data || !data.models || !data.models.length) { showToast('ولّد النماذج الأول'); return; }
+      const body = `<section class="doc">
+        <div class="hd"><b>${escapeXml(config.brandName)}</b><span>${escapeXml(config.examTitle)}</span><b>مفاتيح الإجابة لكل النماذج</b></div>
+        ${data.models.map((m) => {
+          const qs = resolvePaperModel(m);
+          return `<div class="kt">نموذج (${escapeXml(m.label)})</div>${paperKeyGrid(qs)}`;
+        }).join('')}
+      </section>`;
+      openPrintWindow(paperDocShell(`${config.examTitle} - مفاتيح الإجابة`, body, false));
     }
 
     function printReports(list) {
