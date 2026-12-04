@@ -920,11 +920,15 @@
         <strong style="font-size: 1.05rem;">تصحيح ورق الإجابة بالكاميرا</strong>
         <button class="btn btn-outline btn-sm" onclick="closeOmrModal()">إغلاق</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">صوّر كل ورقة من فوق بحيث المربعات السودا الأربعة تبان كلها، في إضاءة كويسة. تقدر تختار صور كتير مرة واحدة. راجع الدرجة وصحح الكود أو النموذج لو اتقرا غلط، وبعدين اضغط حفظ.</p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">صوّر الورق بموبايلك عادي (المربعات السودا الأربعة لازم تبان)، وارفع كل الصور مرة واحدة. كل ورقة بتتعدل وتتصحح وتتحفظ على شيت النتائج لوحدها. الورق اللي فيه مشكلة (كود أو نموذج مش واضح) بيظهر بالأصفر عشان تراجعه.</p>
       <label class="btn btn-primary btn-sm" style="cursor: pointer; display: inline-flex;">
         <span>تصوير / اختيار صور الورق</span>
         <input type="file" id="omrFileInput" accept="image/*" capture="environment" multiple style="display: none;" onchange="handleOmrFiles(event)" />
       </label>
+      <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 700; margin-inline-start: 10px;">
+        <input type="checkbox" id="omrAutoSave" checked /> حفظ تلقائي ورفع على شيت النتائج
+      </label>
+      <div id="omrBatchStatus" style="margin-top: 10px; font-weight: 800; color: var(--primary);"></div>
       <div id="omrSheetsBox" style="margin-top: 12px;"></div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; gap: 8px; flex-wrap: wrap;">
         <strong>نتايج الورق المحفوظة</strong>

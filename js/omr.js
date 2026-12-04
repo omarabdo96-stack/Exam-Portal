@@ -364,9 +364,16 @@ function closeOmrModal() { document.getElementById('omrModal').classList.remove(
 async function handleOmrFiles(event) {
   const files = Array.from(event.target.files || []);
   event.target.value = '';
-  for (const f of files) {
+  if (!files.length) return;
+  const status = document.getElementById('omrBatchStatus');
+  const autoSave = document.getElementById('omrAutoSave').checked;
+  const box = document.getElementById('omrSheetsBox');
+  const ready = [];
+  let review = 0, failed = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    status.textContent = `جاري تصحيح ${i + 1} من ${files.length}...`;
     const id = `omr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const box = document.getElementById('omrSheetsBox');
     const holder = document.createElement('div');
     holder.className = 'omr-sheet';
     holder.id = id;
@@ -375,11 +382,86 @@ async function handleOmrFiles(event) {
     try {
       const sheet = await omrProcessFile(f);
       sheet.id = id;
+      omrFillFromDirectory(sheet);
       omrSheets.push(sheet);
+      const problem = omrSheetProblem(sheet);
+      sheet.problem = problem;
+      if (!problem && autoSave) { omrSaveLocal(sheet); ready.push(sheet); }
+      else if (problem) review++;
       renderOmrSheet(sheet);
     } catch (e) {
+      failed++;
       holder.innerHTML = `<p style="color: #dc2626; font-weight: 700;">${escapeXml(f.name)}: ${escapeXml(e.message)}</p>`;
     }
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  let msg = `خلص: ${files.length} ورقة`;
+  if (autoSave) msg += ` • اتحفظ ${ready.length}`;
+  if (review) msg += ` • ${review} محتاجين مراجعة منك (تحت باللون الأصفر)`;
+  if (failed) msg += ` • ${failed} صورة مش واضحة`;
+  status.textContent = msg + (ready.length ? ' • جاري الرفع على شيت النتائج...' : '');
+  if (ready.length) {
+    const ok = await omrUploadToSheet(ready);
+    status.textContent = msg + (ok ? ' • اترفعوا على شيت النتائج ✓' : ' • اتحفظوا على الجهاز بس (تعذر الرفع على الشيت)');
+  }
+}
+
+function omrFillFromDirectory(sheet) {
+  const sms = sheet.code && typeof smsLookup === 'function' ? smsLookup(sheet.code) : null;
+  if (sms) {
+    sheet.name = sheet.name || sms.name;
+    sheet.group = sheet.group || sms.group;
+    sheet.phone = sms.studentPhone || '';
+  }
+}
+
+// '' when the sheet can be saved without a human look
+function omrSheetProblem(sheet) {
+  if (!sheet.code) return 'الكود مش واضح';
+  if (!sheet.model) return 'رقم النموذج مش واضح';
+  const dir = typeof readSmsDirectory === 'function' ? readSmsDirectory() : null;
+  if (dir && dir.students && !dir.students[sheet.code]) return 'الكود مش موجود في Student Management';
+  if (readPaperResults().some((r) => r.studentId === sheet.code) || omrSheets.some((x) => x !== sheet && x.code === sheet.code && x.saved)) return 'الكود ده اتصحح قبل كده';
+  return '';
+}
+
+function omrBuildServerRecord(sheet) {
+  const grade = omrGrade(sheet);
+  const data = readPaperModels();
+  const answers = {};
+  grade.items.forEach((it) => { answers[it.questionId] = { selected: it.selected && it.selected !== '*' ? it.selected : 'NO_ANSWER', questionNumber: it.number }; });
+  return {
+    studentId: sheet.code,
+    studentName: sheet.name || '',
+    groupName: sheet.group || '',
+    phone: sheet.phone || '',
+    model: data.models[sheet.model - 1].label,
+    score: grade.score,
+    totalQuestions: grade.max,
+    answers,
+    questionOrder: grade.items.map((it) => it.questionId)
+  };
+}
+
+async function omrUploadToSheet(sheets) {
+  if (!config.scriptUrl || !config.examCode) return false;
+  try {
+    for (let i = 0; i < sheets.length; i += 25) {
+      const part = sheets.slice(i, i + 25);
+      const res = await fetch(config.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'savePaperResults', token: getAdminToken(), examCode: config.examCode, examTitle: config.examTitle, results: part.map(omrBuildServerRecord) })
+      });
+      const data = await res.json();
+      if (handleAuthError(data)) return false;
+      if (!data.success) return false;
+      part.forEach((s) => { s.uploaded = true; renderOmrSheet(s); });
+    }
+    if (typeof fetchResultsFromSheet === 'function') fetchResultsFromSheet();
+    return true;
+  } catch (e) {
+    return false;
   }
 }
 
@@ -389,12 +471,13 @@ function renderOmrSheet(sheet) {
   const data = readPaperModels();
   const grade = omrGrade(sheet);
   const sms = sheet.code && typeof smsLookup === 'function' ? smsLookup(sheet.code) : null;
-  if (sms && !sheet.name) { sheet.name = sms.name; sheet.group = sms.group; }
+  if (sms && !sheet.name) { sheet.name = sms.name; sheet.group = sms.group; sheet.phone = sms.studentPhone || ''; }
   const overlay = omrDrawOverlay(sheet, grade);
   const thumb = overlay.toDataURL('image/jpeg', 0.8);
   const modelOptions = data.models.map((m, i) => `<option value="${i + 1}" ${sheet.model === i + 1 ? 'selected' : ''}>نموذج ${escapeXml(m.label)}</option>`).join('');
   const blanks = sheet.answers.slice(0, grade.items.length).filter((a) => !a).length;
   const multi = sheet.answers.slice(0, grade.items.length).filter((a) => a === '*').length;
+  holder.classList.toggle('needs-review', !!sheet.problem);
   holder.innerHTML = `
     <img src="${thumb}" alt="" onclick="openZoomSrc(this.src)" />
     <div class="omr-info">
@@ -408,7 +491,8 @@ function renderOmrSheet(sheet) {
       </div>
       <div style="font-weight: 800; font-size: 1.05rem;">${grade.ok ? `الدرجة: ${grade.score} / ${grade.max}` : 'اختار النموذج عشان يتصحح'}</div>
       <div style="font-size: 0.82rem; color: var(--text-muted);">${blanks ? `${blanks} سؤال فاضي • ` : ''}${multi ? `${multi} سؤال متظلل فيه أكتر من إجابة • ` : ''}أخضر = صح، أحمر = إجابة الطالب الغلط، أزرق = الإجابة الصح</div>
-      ${!sheet.code ? '<div style="font-size: 0.82rem; color: #b45309; font-weight: 700;">الكود مش واضح في الورقة — اكتبه بإيدك.</div>' : ''}
+      ${sheet.problem ? `<div style="font-size: 0.85rem; color: #b45309; font-weight: 800;">محتاج مراجعة: ${escapeXml(sheet.problem)} — صحّحه واضغط حفظ.</div>` : ''}
+      ${sheet.uploaded ? '<div style="font-size: 0.85rem; color: #059669; font-weight: 800;">اترفع على شيت النتائج ✓</div>' : ''}
       <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
         <button class="btn btn-success btn-sm" ${grade.ok ? '' : 'disabled'} onclick="omrSaveSheet('${sheet.id}')">${sheet.saved ? 'تم الحفظ ✓ (حفظ تاني)' : 'حفظ النتيجة'}</button>
         <button class="btn btn-outline btn-sm" onclick="omrDiscardSheet('${sheet.id}')">شيل</button>
@@ -422,19 +506,15 @@ function omrSetField(id, field, value) {
   if (field === 'code') {
     s.code = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const sms = typeof smsLookup === 'function' ? smsLookup(s.code) : null;
-    if (sms) { s.name = sms.name; s.group = sms.group; renderOmrSheet(s); }
+    if (sms) { s.name = sms.name; s.group = sms.group; s.phone = sms.studentPhone || ''; renderOmrSheet(s); }
     return;
   }
   s[field] = value;
   if (field === 'model') renderOmrSheet(s);
 }
 
-function omrSaveSheet(id) {
-  const s = omrSheets.find((x) => x.id === id);
-  if (!s) return;
+function omrSaveLocal(s) {
   const grade = omrGrade(s);
-  if (!grade.ok) { showToast('اختار النموذج الأول'); return; }
-  if (!s.code) { showToast('اكتب كود الطالب الأول'); return; }
   const list = readPaperResults().filter((r) => r.studentId !== s.code);
   const data = readPaperModels();
   list.push({
@@ -450,9 +530,20 @@ function omrSaveSheet(id) {
   });
   writePaperResults(list);
   s.saved = true;
-  renderOmrSheet(s);
   renderPaperResults();
-  showToast(`اتحفظت نتيجة ${s.code} ✓`);
+}
+
+async function omrSaveSheet(id) {
+  const s = omrSheets.find((x) => x.id === id);
+  if (!s) return;
+  const grade = omrGrade(s);
+  if (!grade.ok) { showToast('اختار النموذج الأول'); return; }
+  if (!s.code) { showToast('اكتب كود الطالب الأول'); return; }
+  s.problem = '';
+  omrSaveLocal(s);
+  renderOmrSheet(s);
+  const ok = await omrUploadToSheet([s]);
+  showToast(ok ? `اتحفظت نتيجة ${s.code} على شيت النتائج ✓` : `اتحفظت نتيجة ${s.code} على الجهاز بس — تعذر الرفع على الشيت`);
 }
 
 function omrDiscardSheet(id) {

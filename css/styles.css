@@ -1014,3 +1014,4 @@ select.mini-select { width: auto; padding: 4px 8px; border-radius: 8px; font-wei
 .omr-sheet img { width: 220px; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
 .omr-info { flex: 1; min-width: 260px; }
 .q-image-frame .zoom-btn { z-index: 4; }
+.omr-sheet.needs-review { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
