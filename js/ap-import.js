@@ -1,8 +1,11 @@
 /* Import questions exported from the Assignments Portal (one picture per question, no numbers).
  * Each lesson becomes its own group in the bank, so the distribution table can take N from it. */
 async function importAssignmentsBank(event) {
-  const file = event.target.files && event.target.files[0];
+  const files = [...(event.target.files || [])];
   event.target.value = '';
+  for (const f of files) await importAssignmentsFile(f);
+}
+async function importAssignmentsFile(file) {
   if (!file) return;
   const reportEl = document.getElementById('importReport');
   const setReport = (html) => { reportEl.style.display = 'block'; reportEl.innerHTML = html; };
