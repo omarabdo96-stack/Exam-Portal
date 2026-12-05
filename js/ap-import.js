@@ -35,3 +35,32 @@ async function importAssignmentsFile(file) {
     setReport(escapeXml(e.message || String(e)));
   }
 }
+
+
+/* ---------- Student Management update banner (top of teacher panel) ---------- */
+let smsJustImported = false;
+function renderSmsBanner() {
+  const el = document.getElementById('smsBanner');
+  if (!el) return;
+  const d = typeof readSmsDirectory === 'function' ? readSmsDirectory() : null;
+  const n = d && d.students ? Object.keys(d.students).length : 0;
+  const days = d ? Math.floor((Date.now() - d.importedAt) / 864e5) : null;
+  const today = d && new Date(d.importedAt).toDateString() === new Date().toDateString();
+  let cls, msg;
+  if (!d) { cls = 'bad'; msg = 'لسه ما استوردتش الطلاب من Student Management.'; }
+  else if (smsJustImported) { cls = 'ok'; msg = `✓ اتحدث دلوقتي: ${n} طالب و ${d.groupCount} مجموعة. احفظ الامتحان المنشور تاني علشان الطلاب الجداد يقدروا يدخلوه.`; }
+  else if (today) { cls = 'ok'; msg = `✓ الطلاب متحدثين النهارده (${n} طالب).`; }
+  else { cls = 'warn'; msg = `⚠ آخر تحديث للطلاب من ${days === 0 ? 'امبارح' : days === 1 ? 'يوم' : days + ' يوم'} (${n} طالب). لو ضفت طلاب جداد، حدّث دلوقتي.`; }
+  el.className = 'sms-banner ' + cls;
+  el.innerHTML = `<div class="sb-txt"><b>طلاب Student Management</b><span>${msg}</span></div>
+    <div class="sb-act"><button type="button" class="btn btn-primary btn-sm" onclick="importFromStudentManagement()">🔄 تحديث الطلاب</button>${smsJustImported ? '<button type="button" class="btn btn-success btn-sm" onclick="switchAdminTab(\'tabExams\');saveCurrentExamToSheet()">💾 احفظ الامتحان الحالي</button>' : ''}</div>
+    <small>اختار آخر ملف باك اب (Omar_Physics_Backup_….json) من فولدر Downloads، البرنامج بينزل واحد كل يوم.</small>`;
+}
+(function () {
+  const orig = typeof applySmsState === 'function' ? applySmsState : null;
+  if (!orig) return;
+  window.applySmsState = applySmsState = function (state, label) { const ok = orig(state, label); if (ok) { smsJustImported = true; renderSmsBanner(); } return ok; };
+})();
+
+/* fullscreen toggle (header button) */
+function toggleFs(){const d=document,e=d.documentElement;if(!(d.fullscreenElement||d.webkitFullscreenElement))(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);else(d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d);}

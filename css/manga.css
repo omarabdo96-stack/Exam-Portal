@@ -95,3 +95,13 @@ body.dark-mode .choice-btn.selected{background:#18213d!important}
 .screen.active>.card,.screen.active>section{animation:apIn .35s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes apIn{from{opacity:0;transform:translateY(14px) rotate(-.3deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.sms-banner{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;margin:0 0 18px;padding:12px 16px;background:var(--card,#fff);border:3px solid #111;box-shadow:5px 5px 0 #1f4fd8}
+.sms-banner.warn{box-shadow:5px 5px 0 #ff7a1a;background:#fff3ea}
+.sms-banner.bad{box-shadow:5px 5px 0 #d93025;background:#fdecea}
+.sms-banner.ok{box-shadow:5px 5px 0 #0f9d58}
+.sms-banner .sb-txt b{display:block;font-family:'Lalezar','Cairo',sans-serif;font-weight:400;font-size:1.15rem}
+.sms-banner .sb-txt span{font-weight:700}
+.sms-banner .sb-act{display:flex;gap:8px;flex-wrap:wrap}
+.sms-banner small{grid-column:1/-1;color:var(--text-muted);font-weight:600}
+@media(max-width:640px){.sms-banner{grid-template-columns:1fr}}

@@ -45,6 +45,9 @@
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>تثبيت التطبيق</span>
       </button>
+      <button class="icon-toggle-btn" id="btnFullscreen" onclick="toggleFs()" title="ملء الشاشة" aria-label="Fullscreen">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
       <button class="icon-toggle-btn" id="btnToggleDark" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="Dark Mode">
         <svg class="ico" id="darkModeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -338,6 +341,7 @@
           </button>
         </div>
 
+        <div id="smsBanner" class="sms-banner"></div>
         <div class="tabs">
           <button class="tab-btn active" data-tab="tabExams" onclick="switchAdminTab('tabExams')">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>

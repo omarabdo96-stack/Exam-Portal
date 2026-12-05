@@ -1515,6 +1515,7 @@ function switchAdminTab(tabId) {
 }
 
 function populateAdminInputs() {
+  if (typeof renderSmsBanner === 'function') renderSmsBanner();
   document.getElementById('adminExamCodeInput').value = config.examCode || '';
   document.getElementById('cfgBrandName').value = config.brandName || DEFAULT_CONFIG.brandName;
   document.getElementById('cfgLogoUrl').value = config.logoUrl || DEFAULT_CONFIG.logoUrl;
@@ -2473,6 +2474,7 @@ function readSmsDirectory() {
 }
 
 function updateSmsImportStatus() {
+  if (typeof renderSmsBanner === 'function') renderSmsBanner();
   const el = document.getElementById('smsImportStatus');
   if (!el) return;
   const d = readSmsDirectory();

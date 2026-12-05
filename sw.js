@@ -1,7 +1,7 @@
 /* Service worker: makes the portal installable and quick to open.
  * Only the app's own files are cached. Exam data, results and Open-WA calls
  * always go to the network and are never cached. */
-const CACHE = 'exam-portal-v3';
+const CACHE = 'exam-portal-v4';
 const SHELL = [
   './', './index.html', './css/styles.css', './css/manga.css', './js/app.js', './js/extras.js', './js/omr.js', './js/pwa.js', './js/ap-import.js',
   './LOGO_NAME.png', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
