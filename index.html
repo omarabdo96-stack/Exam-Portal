@@ -534,6 +534,7 @@
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button class="btn btn-accent" id="btnImportForm" onclick="importFromGoogleForm()">+ استيراد وإضافة للبنك</button>
+              <label class="btn btn-primary" style="cursor:pointer;">⬆ استيراد من Assignments Portal<input type="file" accept=".json,application/json" hidden onchange="importAssignmentsBank(event)" /></label>
               <button class="btn btn-outline btn-sm" onclick="clearAllQuestions()">مسح كل الأسئلة</button>
             </div>
             <div id="importReport" class="import-report" style="display: none;"></div>
@@ -944,6 +945,7 @@
   <script src="js/extras.js"></script>
   <script src="js/omr.js"></script>
   <script src="js/pwa.js"></script>
+  <script src="js/ap-import.js"></script>
 </body>
 </html>
 
