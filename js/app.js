@@ -1,4 +1,6 @@
 const STORAGE_KEY = 'smart_exam_platform_v4';
+// Old Apps Script deployments that no longer work (a saved copy is swapped for the current link).
+const DEAD_SCRIPT_URLS = ['AKfycbxoWusKsbKvZB1pvOcssH-8ZzLIsHWUvrmpJFcmy4ZweUNkEKr9j9AtPOULgNtq1i4z3g'];
 const DARK_MODE_KEY = 'smart_exam_dark_mode_v1';
 const STRICT_ID_REGEX = /^[A-Z][0-9]+$/;
 const SENT_KEY = 'smart_exam_sent_marks_v1';
@@ -388,7 +390,7 @@ const DEFAULT_CONFIG = {
   maxTabSwitches: 2,
   showResult: true,
   adminPass: '',
-  scriptUrl: 'https://script.google.com/macros/s/AKfycbxoWusKsbKvZB1pvOcssH-8ZzLIsHWUvrmpJFcmy4ZweUNkEKr9j9AtPOULgNtq1i4z3g/exec',
+  scriptUrl: 'https://script.google.com/macros/s/AKfycbyIEzDQI_lkx95vvCFVHD_lv6GDm_GCfW_PhGQUdmddNhohG-TFh1MmSWC5yhZCdKwz/exec',
   waCountryCode: '20',
   groupGrades: {},
   owaUrl: 'http://localhost:2785',
@@ -471,6 +473,8 @@ function loadConfig() {
     merged.adminPass = '';
     if (!merged.brandName) merged.brandName = DEFAULT_CONFIG.brandName;
     if (!merged.scriptUrl && DEFAULT_CONFIG.scriptUrl) merged.scriptUrl = DEFAULT_CONFIG.scriptUrl;
+  // Old Apps Script deployments that no longer work: always move to the current one.
+  if (DEAD_SCRIPT_URLS.some((u) => String(merged.scriptUrl || '').includes(u))) merged.scriptUrl = DEFAULT_CONFIG.scriptUrl;
     adoptSmsOwaSettings(merged, false);
     return merged;
   } catch (e) {
@@ -697,7 +701,8 @@ function buildFullExamPayload(code) {
 
 function applyFetchedExamBundle(bundle) {
   if (!bundle || typeof bundle !== 'object') return;
-  const keepScriptUrl = config.scriptUrl || bundle.scriptUrl || DEFAULT_CONFIG.scriptUrl || '';
+  let keepScriptUrl = config.scriptUrl || bundle.scriptUrl || DEFAULT_CONFIG.scriptUrl || '';
+  if (DEAD_SCRIPT_URLS.some((u) => keepScriptUrl.includes(u))) keepScriptUrl = DEFAULT_CONFIG.scriptUrl;
   const keepAdminPass = config.adminPass || DEFAULT_CONFIG.adminPass;
   const keepOwa = { owaUrl: config.owaUrl || DEFAULT_CONFIG.owaUrl, owaKey: config.owaKey || '', owaMinDelay: config.owaMinDelay || 8, owaMaxDelay: config.owaMaxDelay || 18 };
   const resolvedLogo = DEFAULT_CONFIG.logoUrl;
