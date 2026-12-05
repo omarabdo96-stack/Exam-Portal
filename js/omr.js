@@ -17,67 +17,98 @@ const OMR = {
   MAX_MODELS: 10
 };
 
-/* ---------- geometry of the sheet (all in mm) ---------- */
-function omrModelBubble(i) { return [24 + i * 9, 58]; }                 // model 1..10, left block
-function omrCodeLetterBubble(i) { return [124, 53 + i * 6]; }           // B C T
-function omrCodeDigitBubble(col, d) { return [136 + col * 9, 53 + d * 6]; }
+/* ---------- geometry of the sheet (all in mm, left to right) ---------- */
+OMR.n = 40;                                   // questions on the current sheet (set before build / read)
+OMR.GRID_TOP = 134;
+OMR.GRID_BOTTOM = 276;
+function omrRows(n) { return Math.max(10, Math.min(OMR.ROWS_PER_COL, Math.ceil((n || OMR.n) / 4))); }
+function omrRowH(n) { return Math.min(9, (OMR.GRID_BOTTOM - OMR.GRID_TOP) / omrRows(n)); }
+function omrModelBubble(i) { return [27 + i * 8, 64]; }                // model 1..10
+function omrCodeLetterBubble(i) { return [128, 65 + i * 5.4]; }        // B C T
+function omrCodeDigitBubble(col, d) { return [140 + col * 9, 65 + d * 5.4]; }
+function omrColX(c) { return 19 + c * 43.5; }
 function omrQuestionBubble(qIndex, k) {
-  const c = Math.floor(qIndex / OMR.ROWS_PER_COL);
-  const r = qIndex % OMR.ROWS_PER_COL;
-  const x0 = 14 + (3 - c) * 46;                                         // first column on the right (RTL)
-  return [x0 + 14 + k * 8, 120 + r * 7.6];
-}
-function omrQuestionLabelPos(qIndex) {
-  const [x, y] = omrQuestionBubble(qIndex, 0);
-  return [x - 6.5, y];
+  const rows = omrRows();
+  const c = Math.floor(qIndex / rows);
+  const r = qIndex % rows;
+  return [omrColX(c) + 14 + k * 7.8, OMR.GRID_TOP + omrRowH() * (r + 0.5)];
 }
 
 /* ---------- printable sheet ---------- */
 function buildBubbleSheetSvg(qCount, modelCount) {
   const n = Math.max(1, Math.min(OMR.MAX_Q, qCount));
+  OMR.n = n;
   const m = Math.max(1, Math.min(OMR.MAX_MODELS, modelCount || 1));
   const R = OMR.R;
-  const parts = [];
-  const circle = (x, y, label) => `<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="#000" stroke-width="0.3"/>` +
-    (label ? `<text x="${x}" y="${y + 1}" font-size="2.6" text-anchor="middle" fill="#555" font-family="Arial">${label}</text>` : '');
+  const rows = omrRows(n), rowH = omrRowH(n);
+  const P = [];
+  const F = 'font-family="Arial, Helvetica, sans-serif"';
+  const bubble = (x, y, label, labelInside) => `<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="#1f2937" stroke-width="0.3"/>` +
+    (labelInside ? `<text x="${x}" y="${y + 0.95}" font-size="2.5" text-anchor="middle" fill="#6b7280" ${F}>${label}</text>` : '');
+  const pill = (x, y, w, h, text, fill = '#4f6ef7', size = 3.8) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.8" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + size * 0.36}" font-size="${size}" font-weight="700" fill="#fff" text-anchor="middle" ${F}>${text}</text>`;
+  const box = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.8" fill="#eef1f6" stroke="#8aa2ff" stroke-width="0.4"/>`;
 
+  P.push(`<defs><linearGradient id="gb" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#4f6ef7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>`);
   OMR.FID.forEach(([cx, cy]) => {
     const h = OMR.FID_SIZE / 2;
-    parts.push(`<rect x="${cx - h}" y="${cy - h}" width="${OMR.FID_SIZE}" height="${OMR.FID_SIZE}" fill="#000"/>`);
+    P.push(`<rect x="${cx - h}" y="${cy - h}" width="${OMR.FID_SIZE}" height="${OMR.FID_SIZE}" fill="#000"/>`);
   });
 
-  parts.push(`<text x="105" y="22" font-size="5" font-weight="700" text-anchor="middle" font-family="Cairo, Arial">${escapeXml(config.brandName || '')}</text>`);
-  parts.push(`<text x="105" y="29" font-size="4" text-anchor="middle" font-family="Cairo, Arial">${escapeXml(config.examTitle || '')} — ورقة الإجابة</text>`);
-  parts.push(`<text x="196" y="38" font-size="3.6" text-anchor="end" font-family="Cairo, Arial">الاسم: ..............................................</text>`);
-  parts.push(`<text x="92" y="38" font-size="3.6" text-anchor="end" font-family="Cairo, Arial">المجموعة: ..............................</text>`);
+  // header
+  P.push(`<rect x="19" y="17" width="172" height="31" rx="4" fill="none" stroke="url(#gb)" stroke-width="0.7"/>`);
+  P.push(pill(23, 20, 18, 7, 'Name :')); P.push(box(43, 20, 68, 7));
+  P.push(pill(23, 29.5, 18, 7, 'ID :')); P.push(box(43, 29.5, 30, 7));
+  P.push(pill(76, 29.5, 18, 7, 'Group :')); P.push(box(96, 29.5, 15, 7));
+  P.push(pill(23, 39, 18, 6.5, 'Score :', '#111827', 3.6)); P.push(box(43, 39, 20, 6.5));
+  P.push(`<text x="187" y="25" font-size="4.4" font-weight="700" text-anchor="end" fill="#4338ca" ${F}>${escapeXml(config.examTitle || 'Exam')}</text>`);
+  P.push(`<text x="187" y="31" font-size="3" text-anchor="end" fill="#475569" ${F}>${escapeXml(config.brandName || '')}</text>`);
+  P.push(`<text x="187" y="38" font-size="3.2" font-weight="700" text-anchor="end" fill="#111827" ${F}>Answer Sheet  •  ${n} Questions</text>`);
 
-  // model block
-  parts.push(`<text x="20" y="51" font-size="3.4" font-weight="700" font-family="Cairo, Arial">رقم النموذج (ظلّل رقم واحد)</text>`);
-  for (let i = 0; i < m; i++) { const [x, y] = omrModelBubble(i); parts.push(circle(x, y, String(i + 1))); }
-  parts.push(`<text x="20" y="72" font-size="3" fill="#333" font-family="Cairo, Arial">• ظلّل الدائرة بالكامل بقلم جاف أزرق أو أسود.</text>`);
-  parts.push(`<text x="20" y="77" font-size="3" fill="#333" font-family="Cairo, Arial">• إجابة واحدة بس لكل سؤال، وما تكتبش جوه المربعات السودا.</text>`);
-  parts.push(`<text x="20" y="82" font-size="3" fill="#333" font-family="Cairo, Arial">• الكود: الحرف وبعده الأرقام من اليسار (T173 = T 0 0 1 7 3).</text>`);
+  P.push(`<line x1="19" y1="52" x2="191" y2="52" stroke="#111" stroke-width="0.5" stroke-dasharray="3 2"/>`);
 
-  // code block
-  parts.push(`<text x="172" y="44" font-size="3.4" font-weight="700" text-anchor="end" font-family="Cairo, Arial">كود الطالب</text>`);
-  OMR.CODE_LETTERS.forEach((L, i) => { const [x, y] = omrCodeLetterBubble(i); parts.push(circle(x, y, L)); });
+  // model block (left)
+  P.push(`<text x="23" y="58.5" font-size="3.6" font-weight="700" fill="#111827" ${F}>Model No. (shade one)</text>`);
+  for (let i = 0; i < m; i++) { const [x, y] = omrModelBubble(i); P.push(bubble(x, y, String(i + 1), true)); }
+  P.push(`<text x="23" y="77" font-size="2.9" fill="#334155" ${F}>• Shade each circle completely with a blue or black pen.</text>`);
+  P.push(`<text x="23" y="82" font-size="2.9" fill="#334155" ${F}>• One answer only per question. Do not write on the black squares.</text>`);
+  P.push(`<text x="23" y="87" font-size="2.9" fill="#334155" ${F}>• Student code: the letter, then the digits from the left</text>`);
+  P.push(`<text x="26" y="91.5" font-size="2.9" fill="#334155" ${F}>(T173 = T 0 0 1 7 3).</text>`);
+  P.push(`<text x="23" y="99" font-size="2.9" fill="#334155" ${F}>Example:</text>`);
+  P.push(`<circle cx="40" cy="98" r="${R}" fill="#111"/><text x="45" y="99" font-size="2.9" fill="#059669" ${F}>correct</text>`);
+  P.push(`<circle cx="62" cy="98" r="${R}" fill="#fff" stroke="#1f2937" stroke-width="0.3"/><path d="M60.4 96.4 L63.6 99.6 M63.6 96.4 L60.4 99.6" stroke="#111" stroke-width="0.5"/><text x="67" y="99" font-size="2.9" fill="#dc2626" ${F}>wrong</text>`);
+
+  // code block (right)
+  P.push(`<rect x="121" y="56" width="66" height="64" rx="2.5" fill="none" stroke="url(#gb)" stroke-width="0.5"/>`);
+  P.push(`<text x="154" y="60.5" font-size="3.4" font-weight="700" text-anchor="middle" fill="#111827" ${F}>Student Code</text>`);
+  OMR.CODE_LETTERS.forEach((L, i) => { const [x, y] = omrCodeLetterBubble(i); P.push(bubble(x, y, L, true)); });
   for (let c = 0; c < OMR.CODE_DIGITS; c++) {
-    for (let d = 0; d < 10; d++) { const [x, y] = omrCodeDigitBubble(c, d); parts.push(circle(x, y, String(d))); }
+    for (let d = 0; d < 10; d++) { const [x, y] = omrCodeDigitBubble(c, d); P.push(bubble(x, y, String(d), true)); }
   }
-  parts.push(`<rect x="119" y="47" width="58" height="62" fill="none" stroke="#999" stroke-width="0.25"/>`);
 
-  // answers
-  const cols = Math.ceil(n / OMR.ROWS_PER_COL);
+  P.push(`<line x1="19" y1="123" x2="191" y2="123" stroke="#111" stroke-width="0.5" stroke-dasharray="3 2"/>`);
+  P.push(`<rect x="68" y="125" width="74" height="7" rx="3.5" fill="#4f46e5"/><text x="105" y="129.9" font-size="4" font-weight="700" fill="#fff" text-anchor="middle" ${F}>Multiple Choice Questions</text>`);
+
+  // answer grid: 4 columns, numbering top to bottom, left to right
+  const cols = Math.ceil(n / rows);
   for (let c = 0; c < cols; c++) {
-    const [hx, hy] = omrQuestionBubble(c * OMR.ROWS_PER_COL, 0);
-    OMR.LETTERS.forEach((L, k) => parts.push(`<text x="${hx + k * 8}" y="${hy - 4.5}" font-size="3" font-weight="700" text-anchor="middle" font-family="Arial">${L}</text>`));
+    const x0 = omrColX(c);
+    const inCol = Math.min(rows, n - c * rows);
+    P.push(`<rect x="${x0 - 1}" y="${OMR.GRID_TOP - 0.8}" width="42" height="${inCol * rowH + 1.6}" rx="2" fill="none" stroke="url(#gb)" stroke-width="0.5"/>`);
+    for (let r = 0; r < inCol; r++) {
+      const q = c * rows + r;
+      const yTop = OMR.GRID_TOP + r * rowH;
+      const yMid = yTop + rowH / 2;
+      if (r % 2 === 1) P.push(`<rect x="${x0}" y="${yTop}" width="40" height="${rowH}" fill="#f5f3ff"/>`);
+      P.push(`<rect x="${x0 + 0.6}" y="${yMid - 2.4}" width="7.2" height="4.8" rx="1" fill="#8b5cf6"/>`);
+      P.push(`<text x="${x0 + 4.2}" y="${yMid + 1.1}" font-size="3" font-weight="700" fill="#fff" text-anchor="middle" ${F}>${q + 1}</text>`);
+      ['a', 'b', 'c', 'd'].forEach((L, k) => {
+        const [x, y] = omrQuestionBubble(q, k);
+        P.push(bubble(x, y, L, true));
+      });
+    }
   }
-  for (let q = 0; q < n; q++) {
-    const [lx, ly] = omrQuestionLabelPos(q);
-    parts.push(`<text x="${lx}" y="${ly + 1.1}" font-size="3.1" font-weight="700" text-anchor="end" font-family="Arial">${q + 1}</text>`);
-    OMR.LETTERS.forEach((L, k) => { const [x, y] = omrQuestionBubble(q, k); parts.push(circle(x, y, L)); });
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">${P.join('')}</svg>`;
 }
 
 function getPaperSheetSize() {
@@ -149,11 +180,12 @@ function omrFindFiducials(gray, w, h) {
   for (let start = 0; start < w * h; start++) {
     if (seen[start] || gray[start] > thr) continue;
     let sp = 0; stack[sp++] = start; seen[start] = 1;
+    let gsum = 0;
     let area = 0, sx = 0, sy = 0, minX = w, maxX = 0, minY = h, maxY = 0, touches = false;
     while (sp) {
       const p = stack[--sp];
       const x = p % w, y = (p / w) | 0;
-      area++; sx += x; sy += y;
+      area++; sx += x; sy += y; gsum += gray[p];
       if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
       if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touches = true;
       if (x > 0) { const q = p - 1; if (!seen[q] && gray[q] <= thr) { seen[q] = 1; stack[sp++] = q; } }
@@ -167,11 +199,14 @@ function omrFindFiducials(gray, w, h) {
     const aspect = bw / bh;
     const fill = area / (bw * bh);
     if (aspect < 0.6 || aspect > 1.65 || fill < 0.8) continue;
-    comps.push({ cx: sx / area, cy: sy / area, area, size: Math.sqrt(area), fill });
+    comps.push({ cx: sx / area, cy: sy / area, area, size: Math.sqrt(area), fill, mean: gsum / area });
   }
   if (comps.length < 4) return null;
-  const maxSize = Math.max(...comps.map((c) => c.size));
-  const big = comps.filter((c) => c.size >= maxSize * 0.6);
+  const darkest = Math.min(...comps.map((c) => c.mean));
+  const dark = comps.filter((c) => c.mean <= darkest + 40);
+  if (dark.length < 4) return null;
+  const maxSize = Math.max(...dark.map((c) => c.size));
+  const big = dark.filter((c) => c.size >= maxSize * 0.6);
   if (big.length < 4) return null;
   const corners = [[0, 0], [w, 0], [0, h], [w, h]];
   const picked = corners.map(([X, Y]) => {
@@ -263,6 +298,7 @@ async function omrProcessFile(file) {
 
   const { qCount, modelCount } = getPaperSheetSize();
   const n = Math.min(OMR.MAX_Q, qCount);
+  OMR.n = n;
   const m = Math.min(OMR.MAX_MODELS, modelCount);
 
   const modelFills = Array.from({ length: m }, (_, i) => sample(...omrModelBubble(i)));
@@ -309,6 +345,7 @@ function omrGrade(sheet) {
 }
 
 function omrDrawOverlay(sheet, grade) {
+  OMR.n = Math.min(OMR.MAX_Q, getPaperSheetSize().qCount);
   const src = sheet.canvas;
   const c = document.createElement('canvas');
   c.width = src.width; c.height = src.height;

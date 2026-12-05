@@ -2852,59 +2852,84 @@ function renderPaperModels() {
 }
 
 function paperDocShell(title, body, twoCols) {
+  const logo = new URL('LOGO_NAME.png', location.href).href;
   return `<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeXml(title)}</title>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><title>${escapeXml(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 7mm; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Cairo', Tahoma, Arial, sans-serif; color: #000; font-size: 11px; line-height: 1.25; }
-  .hd { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; margin-bottom: 3px; }
-  .hd b { font-size: 12px; }
-  .stu { font-size: 11px; margin-bottom: 4px; }
-  .qs { ${twoCols ? 'column-count: 2; column-gap: 5mm;' : ''} }
-  .q { break-inside: avoid; page-break-inside: avoid; margin: 0 0 2px; display: flex; gap: 3px; align-items: flex-start; }
-  .q .n { font-weight: 900; font-size: 11px; min-width: 16px; }
+  @page { size: A4; margin: 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Cairo', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.3; direction: ltr; font-variant-numeric: lining-nums; }
+  .sheet-head { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; padding: 6px 10px;
+    border: 2px solid transparent; border-radius: 14px;
+    background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #4f46e5, #ec4899) border-box; margin-bottom: 3.5mm; }
+  .fields { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 5px 8px; align-items: center; }
+  .lbl { background: #4f6ef7; color: #fff; font-weight: 900; border-radius: 7px; padding: 1px 9px; font-size: 11.5px; white-space: nowrap; }
+  .fill { height: 22px; border: 1.5px solid #8aa2ff; border-radius: 7px; background: #eef1f6; min-width: 34mm; }
+  .head-side { display: flex; align-items: center; gap: 10px; }
+  .head-side img { height: 38px; }
+  .title-block { text-align: right; }
+  .title-block .t { font-weight: 900; font-size: 15px; color: #4338ca; }
+  .title-block .s { font-size: 10.5px; color: #475569; }
+  .model-pill { display: inline-block; background: #111827; color: #fff; font-weight: 900; border-radius: 8px; padding: 1px 10px; font-size: 12px; margin-top: 2px; }
+  .qs { ${twoCols ? 'column-count: 2; column-gap: 4mm;' : ''} }
+  .q { break-inside: avoid; page-break-inside: avoid; display: flex; gap: 6px; align-items: center; margin: 0 0 2.6mm;
+    padding: 4px 8px 4px 5px; border: 1.6px solid transparent; border-radius: 12px;
+    background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #4f6ef7, #ec4899) border-box; }
+  .q .n { flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 6px; background: #111; color: #fff;
+    font-weight: 900; font-size: 12.5px; display: flex; align-items: center; justify-content: center; }
   .q img { display: block; max-width: 100%; height: auto; flex: 1; min-width: 0; }
   .doc { page-break-after: always; }
   .doc:last-child { page-break-after: auto; }
-  .key { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0; margin-top: 2px; direction: ltr; }
-  .key div { font-size: 12px; padding: 1px 3px; direction: ltr; text-align: left; }
-  .key b { font-weight: 900; }
-  .kt { font-size: 12px; font-weight: 900; margin: 4px 0 1px; }
+  .key { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 3px; }
+  .key div { font-size: 12.5px; padding: 3px 5px; border-radius: 6px; background: #f1f5f9; }
+  .key b { font-weight: 900; color: #4338ca; }
+  .kt { font-size: 13px; font-weight: 900; margin: 8px 0 2px; }
 </style></head><body>${body}
 <script>
   window.addEventListener('load', function () {
-var imgs = Array.prototype.slice.call(document.images);
-Promise.all(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }))
-  .then(function () { setTimeout(function () { window.print(); }, 250); });
+    var imgs = Array.prototype.slice.call(document.images);
+    Promise.all(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }))
+      .then(function () { setTimeout(function () { window.print(); }, 250); });
   });
 <\/script>
 </body></html>`;
 }
 
 function paperHeaderHtml(m, n, isKey) {
+  const logo = new URL('LOGO_NAME.png', location.href).href;
+  const fields = isKey ? '' : `
+      <div class="fields">
+        <span class="lbl">Name:</span><span class="fill"></span>
+        <span class="lbl">ID Code:</span><span class="fill"></span>
+        <span class="lbl">Group:</span><span class="fill"></span>
+        <span class="lbl">Score:</span><span class="fill" style="min-width: 20mm;"></span>
+      </div>`;
   return `
-    <div class="hd">
-      <b>${escapeXml(config.brandName)}</b>
-      <span>${escapeXml(config.examTitle)}</span>
-      <b>نموذج (${escapeXml(m.label)})${isKey ? ' — الإجابات' : ''}</b>
-      <span>عدد الأسئلة: ${n}</span>
+    <div class="sheet-head">
+      ${fields || `<div><span class="lbl">Answer Key</span></div>`}
+      <div class="head-side">
+        <div class="title-block">
+          <div class="t">${escapeXml(config.examTitle)}</div>
+          <div class="s">${n} Questions</div>
+          <span class="model-pill">Model ${escapeXml(m.label)}</span>
+        </div>
+        <img src="${logo}" alt="" onerror="this.style.display='none'" />
+      </div>
     </div>`;
 }
 
 function paperQuestionsHtml(m, qs) {
-  const items = qs.map((q, i) => `<div class="q"><span class="n">${i + 1})</span><img src="${getSafeImageSrc(q, i)}" alt="" /></div>`).join('');
+  const items = qs.map((q, i) => `<div class="q"><span class="n">${i + 1}</span><img src="${getSafeImageSrc(q, i)}" alt="" /></div>`).join('');
   return `
     <section class="doc">
       ${paperHeaderHtml(m, qs.length, false)}
-      <div class="stu">الاسم: ........................................ &nbsp; الكود: .............. &nbsp; المجموعة: ..............</div>
       <div class="qs">${items}</div>
     </section>`;
 }
 
 function paperKeyGrid(qs) {
-  return `<div class="key">${qs.map((q, i) => `<div>${i + 1}- <b>${escapeXml(q.correct || '—')}</b></div>`).join('')}</div>`;
+  return `<div class="key">${qs.map((q, i) => `<div>${i + 1}. <b>${escapeXml(q.correct || '-')}</b></div>`).join('')}</div>`;
 }
 
 function paperKeyHtml(m, qs) {
@@ -2936,21 +2961,18 @@ function printPaperModel(i, mode) {
   let body = '';
   if (mode === 'questions' || mode === 'both') body += paperQuestionsHtml(m, qs);
   if (mode === 'key' || mode === 'both') body += paperKeyHtml(m, qs);
-  const suffix = mode === 'key' ? 'الإجابات' : (mode === 'both' ? 'أسئلة وإجابات' : 'الأسئلة');
-  openPrintWindow(paperDocShell(`${config.examTitle} - نموذج ${m.label} - ${suffix}`, body, twoCols));
+  const suffix = mode === 'key' ? 'Answer Key' : (mode === 'both' ? 'Questions + Key' : 'Questions');
+  openPrintWindow(paperDocShell(`${config.examTitle} - Model ${m.label} - ${suffix}`, body, twoCols));
 }
 
 function printAllPaperKeys() {
   const data = readPaperModels();
   if (!data || !data.models || !data.models.length) { showToast('ولّد النماذج الأول'); return; }
   const body = `<section class="doc">
-    <div class="hd"><b>${escapeXml(config.brandName)}</b><span>${escapeXml(config.examTitle)}</span><b>مفاتيح الإجابة لكل النماذج</b></div>
-    ${data.models.map((m) => {
-      const qs = resolvePaperModel(m);
-      return `<div class="kt">نموذج (${escapeXml(m.label)})</div>${paperKeyGrid(qs)}`;
-    }).join('')}
+    ${paperHeaderHtml({ label: 'All' }, Math.max(...data.models.map((m) => m.ids.length)), true)}
+    ${data.models.map((m) => `<div class="kt">Model ${escapeXml(m.label)}</div>${paperKeyGrid(resolvePaperModel(m))}`).join('')}
   </section>`;
-  openPrintWindow(paperDocShell(`${config.examTitle} - مفاتيح الإجابة`, body, false));
+  openPrintWindow(paperDocShell(`${config.examTitle} - Answer Keys`, body, false));
 }
 
 function printReports(list) {
