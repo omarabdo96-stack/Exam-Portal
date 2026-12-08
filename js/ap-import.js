@@ -15,13 +15,16 @@ async function importAssignmentsFile(file) {
     const sourceKey = data.sourceKey || ('ap_' + Date.now());
     const sourceLabel = data.sourceLabel || 'Assignments Portal';
     setReport('⏳');
-    const questions = [];
+    const questions = [], paper = [];
     for (const q of data.questions) {
       if (!/^[A-D]$/.test(q.correct || '')) continue;
       let image = isDataUrl(q.image) ? q.image : '';
       try { if (image) image = await compressImageDataUrl(image, 1000, 0.85); } catch (e) {}
+      // v6: question text/choices for paper models in the Assignments Portal look (kept on this device only)
+      if (q.paper && Array.isArray(q.paper.ch)) paper.push([String(q.id), q.paper]);
       questions.push({ id: String(q.id), title: q.title || 'سؤال', sourceKey, sourceLabel, image, correct: q.correct, points: Number(q.points || 1), hasImage: !!image });
     }
+    if (typeof plSaveMany === 'function') { if (data.paperCss) paper.push(['__css', { css: String(data.paperCss) }]); if (paper.length) await plSaveMany(paper); }
     config.questions = (config.questions || []).filter((q) => q.sourceKey !== sourceKey);
     config.questions.push(...questions);
     if (!config.formQuotas) config.formQuotas = {};
@@ -29,7 +32,7 @@ async function importAssignmentsFile(file) {
     saveConfig();
     renderFormQuotasUI();
     renderQuestionBank();
-    setReport(`<strong>✓ ${questions.length} Q · ${escapeXml(sourceLabel)}</strong>`);
+    setReport(`<strong>✓ ${questions.length} Q · ${escapeXml(sourceLabel)}</strong>${paper.length ? ' · 📄 Paper look ✓' : ''}`);
     showToast(`✓ ${questions.length} Q`);
   } catch (e) {
     setReport(escapeXml(e.message || String(e)));
