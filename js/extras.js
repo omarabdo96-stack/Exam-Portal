@@ -163,7 +163,7 @@ function cheatBadgeHtml(r) {
   const f = computeCheatFlags(fetchedResults).get(r);
   if (!f || f.level === 'none') return '<span style="color: var(--text-muted); font-size: 0.78rem;">—</span>';
   const cls = f.level === 'high' ? 'cheat-badge high' : 'cheat-badge mid';
-  const label = f.level === 'high' ? 'مشتبه قوي' : 'ملاحظة';
+  const label = f.level === 'high' ? '⚠ High' : '• Note';
   return `<span class="${cls}" title="${escapeXml(f.reasons.join(' • '))}">${label}</span>`;
 }
 

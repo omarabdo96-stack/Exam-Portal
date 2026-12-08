@@ -331,64 +331,27 @@
     <section id="adminScreen" class="screen">
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-          <div>
-            <h2 style="font-size: 1.35rem; font-weight: 900;">لوحة تحكم المعلم</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">إدارة أكواد الامتحانات، استيراد الأسئلة من Google Forms، وتصدير النتائج والإرسال الجماعي.</p>
-          </div>
-          <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>خروج من اللوحة</span>
-          </button>
+          <h2 class="tp-title">👨‍🏫 Teacher panel</h2>
+          <button class="btn btn-outline btn-sm" onclick="logoutAdmin()">⎋ Logout</button>
         </div>
 
         <div id="smsBanner" class="sms-banner"></div>
         <div class="tabs">
-          <button class="tab-btn active" data-tab="tabExams" onclick="switchAdminTab('tabExams')">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-            <span>📝 الامتحانات والأكواد</span>
-          </button>
-          <button class="tab-btn" data-tab="tabQuestions" onclick="switchAdminTab('tabQuestions')">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            <span>📚 بنك الأسئلة</span>
-          </button>
-          <button class="tab-btn" data-tab="tabSettings" onclick="switchAdminTab('tabSettings')">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>⚙ إعدادات الامتحان</span>
-          </button>
-          <button class="tab-btn" data-tab="tabResults" onclick="switchAdminTab('tabResults')">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span>📊 النتائج والتصدير</span>
-          </button>
-          <button class="tab-btn" data-tab="tabConnect" onclick="switchAdminTab('tabConnect')">
-            <span>🔗 الربط والواتساب</span>
-          </button>
+          <button class="tab-btn active" data-tab="tabExams" onclick="switchAdminTab('tabExams')">📝 Exams</button>
+          <button class="tab-btn" data-tab="tabQuestions" onclick="switchAdminTab('tabQuestions')">📚 Questions</button>
+          <button class="tab-btn" data-tab="tabSettings" onclick="switchAdminTab('tabSettings')">⚙ Settings</button>
+          <button class="tab-btn" data-tab="tabResults" onclick="switchAdminTab('tabResults')">📊 Results</button>
+          <button class="tab-btn" data-tab="tabConnect" onclick="switchAdminTab('tabConnect')">🔗 Connect</button>
         </div>
 
         <div id="tabExams" class="admin-tab">
-          <div class="card" style="background: var(--bg-soft); margin-bottom: 18px;">
-            <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 8px;">حفظ / نشر الامتحان الحالي بكود امتحان</h3>
-            <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 12px;">
-              عند حفظ الامتحان بكود (مثلاً <strong>PHY_Q1</strong> أو <strong>CH2_EX</strong>)، يتم رفع الإعدادات والأسئلة والصور إلى Google Sheet ليتمكن أي طالب من فتحه بكوده من أي جهاز.
-            </p>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-              <input type="text" id="adminExamCodeInput" class="code-input" placeholder="مثال: PHY_Q1" style="max-width: 240px;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" />
-              <button class="btn btn-success" id="btnSaveExamToCloud" onclick="saveCurrentExamToSheet()">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>حفظ ونشر الامتحان بالكود</span>
-              </button>
-              <button class="btn btn-outline" onclick="createNewBlankExam()">+ بدء امتحان جديد فارغ</button>
-              <button class="btn btn-outline btn-sm" onclick="refreshExamsListFromSheet()">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                <span>تحديث قائمة الامتحانات</span>
-              </button>
-            </div>
-            <div id="examShareLinkBox" style="margin-top: 10px; font-size: 0.86rem; color: var(--primary); font-weight: 700;"></div>
+          <input type="hidden" id="adminExamCodeInput" />
+          <div class="ex-cur" id="exCur"></div>
+          <div class="ex-head">
+            <h3>📂 Exams <span id="exSync" class="ex-sync"></span></h3>
+            <button class="btn btn-primary" onclick="newExamFlow()">➕ New</button>
           </div>
-
-          <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 10px;">الامتحانات المحفوظة على Google Sheet</h3>
-          <div id="cloudExamsList">
-            <p style="color: var(--text-muted); font-size: 0.9rem;">اضغط "تحديث قائمة الامتحانات" أو احفظ امتحاناً جديداً لعرض القائمة.</p>
-          </div>
+          <div id="cloudExamsList" class="ex-list"></div>
         </div>
 
         <div id="tabSettings" class="admin-tab" style="display: none;">
@@ -524,273 +487,99 @@
         </div>
 
         <div id="tabQuestions" class="admin-tab" style="display: none;">
-          <div class="src-pick">
-            <div class="src-card src-ap">
-              <span class="src-tag">جديد</span>
-              <h3>📚 من Assignments Portal</h3>
-              <p>في برنامج الـ Assignments: الدرس ← ⬇ PDF &amp; export ← Download Exam Portal file. كل درس بيدخل هنا كمجموعة لوحده، والأسئلة صور من غير أرقام.</p>
-              <label class="btn btn-primary" style="cursor:pointer;">⬆ اختار ملف الدرس (أو أكتر من ملف)<input type="file" accept=".json,application/json" multiple hidden onchange="importAssignmentsBank(event)" /></label>
-            </div>
-            <div class="src-card src-gf">
-              <span class="src-tag">القديم</span>
-              <h3>📄 من Google Form / Sheets</h3>
-              <p>للواجبات القديمة اللي على جوجل: الصق رابط الفورم تحت واستورد زي ما كنت بتعمل.</p>
-              <button class="btn btn-outline" onclick="document.getElementById('googleFormUrlInput').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('googleFormUrlInput').focus()">↓ روح لاستيراد Google Form</button>
-            </div>
+          <div class="q-top">
+            <label class="btn btn-primary">⬆ Import<input type="file" accept=".json,application/json" multiple hidden onchange="importAssignmentsBank(event)" /></label>
+            <button class="btn btn-danger btn-sm" onclick="clearAllQuestions()">🗑 Clear</button>
           </div>
-          <div class="card" style="background: var(--bg-soft); margin-bottom: 18px;">
-            <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 8px;">استيراد أسئلة درس من Google Form</h3>
-            <div class="grid-2" style="margin-bottom: 10px;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">اسم الدرس / الفورم (اختياري)</label>
-                <input type="text" id="customLessonNameInput" placeholder="مثال: الدرس الأول — كمية التحرك" />
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">رابط Google Form (/edit)</label>
-                <input type="url" id="googleFormUrlInput" placeholder="https://docs.google.com/forms/d/.../edit" />
-              </div>
-            </div>
-            <div style="margin-bottom: 12px; padding: 10px 12px; background: var(--bg-card-solid); border: 1px dashed var(--border); border-radius: var(--radius-sm);">
-              <div style="font-weight: 800; font-size: 0.9rem; margin-bottom: 6px;">قص الصور تلقائياً عند الاستيراد (٪ من حجم الصورة) — لإزالة رقم السؤال والأطراف</div>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; font-weight: 700;">
-                <label>يسار <input type="number" id="impCropL" min="0" max="45" value="10" style="width: 75px;" /></label>
-                <label>أعلى <input type="number" id="impCropT" min="0" max="45" value="0" style="width: 75px;" /></label>
-                <label>يمين <input type="number" id="impCropR" min="0" max="45" value="0" style="width: 75px;" /></label>
-                <label>أسفل <input type="number" id="impCropB" min="0" max="45" value="0" style="width: 75px;" /></label>
-                <span style="color: var(--text-muted); font-weight: 600;">ضع 0 في الكل لعدم القص</span>
-              </div>
-            </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-accent" id="btnImportForm" onclick="importFromGoogleForm()">+ استيراد وإضافة للبنك</button>
-              <button class="btn btn-outline btn-sm" onclick="clearAllQuestions()">مسح كل الأسئلة</button>
-            </div>
-            <div id="importReport" class="import-report" style="display: none;"></div>
-          </div>
+          <div id="importReport" class="import-report" style="display: none;"></div>
 
           <div class="card" style="background: var(--bg-soft); margin-bottom: 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-              <h3 style="font-size: 1.05rem; font-weight: 800;">توزيع عدد الأسئلة حسب الفورم / الدرس</h3>
-              <span class="pill" style="margin-bottom: 0;" id="totalDistributedCountPill">إجمالي أسئلة الامتحان: 0</span>
+              <h3 style="font-size: 1.05rem; font-weight: 800;">🎯 Per lesson</h3>
+              <span class="pill" style="margin-bottom: 0;" id="totalDistributedCountPill">0</span>
             </div>
             <div id="formQuotasContainer"></div>
-            <button class="btn btn-primary btn-sm" style="margin-top: 8px;" onclick="saveFormQuotas()">حفظ توزيع الدروس ✓</button>
+            <button class="btn btn-primary btn-sm" style="margin-top: 8px;" onclick="saveFormQuotas()">✓ Save</button>
           </div>
 
-          <div class="card" style="background: var(--bg-soft); margin-bottom: 18px;">
-            <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 10px;">إضافة سؤال يدوي</h3>
-            <div class="grid-3">
-              <div class="form-group">
-                <label class="field-label">اسم الدرس / القسم</label>
-                <input type="text" id="newQLesson" value="أسئلة عامة" />
-              </div>
-              <div class="form-group">
-                <label class="field-label">اختر صورة السؤال</label>
-                <input type="file" id="newQFile" accept="image/*" onchange="handleQuestionFileUpload(event)" />
-              </div>
-              <div class="form-group">
-                <label class="field-label">الإجابة الصحيحة</label>
-                <select id="newQCorrect">
-                  <option value="A">A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="field-label">أو رابط الصورة (Image URL)</label>
-              <input type="url" id="newQImgUrl" placeholder="https://..." />
-            </div>
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <label style="font-weight: 700; font-size: 0.9rem;">الدرجة:</label>
-              <input type="number" id="newQPoints" value="1" min="0.5" step="0.5" style="width: 95px;" />
-              <button class="btn btn-success" onclick="addManualQuestion()">+ إضافة السؤال للبنك</button>
-              <button class="btn btn-outline btn-sm" onclick="loadSampleQuestions()">تحميل أسئلة تجريبية</button>
-            </div>
-          </div>
-
-          <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 10px;">
-            الأسئلة الحالية في البنك (<span id="bankCountSpan">0</span>)
-          </h3>
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 10px;">🗂 Bank (<span id="bankCountSpan">0</span>)</h3>
           <div id="bankWarnBox"></div>
           <div id="questionsBankList"></div>
         </div>
 
         <div id="tabResults" class="admin-tab" style="display: none;">
-          <!-- Enhanced Dashboard Summary Cards -->
-          <div class="dash-stats-grid" id="dashStatsGrid">
-            <div class="dash-stat-card">
-              <div class="dash-stat-icon">
-                <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div>
-                <div class="dash-stat-val" id="statTotalStudents">0</div>
-                <div class="dash-stat-lbl">إجمالي الطلاب</div>
-              </div>
-            </div>
-            <div class="dash-stat-card">
-              <div class="dash-stat-icon" style="background: rgba(5, 150, 105, 0.12); color: var(--success);">
-                <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </div>
-              <div>
-                <div class="dash-stat-val" id="statAvgScore">0%</div>
-                <div class="dash-stat-lbl">متوسط النسبة</div>
-              </div>
-            </div>
-            <div class="dash-stat-card">
-              <div class="dash-stat-icon" style="background: rgba(245, 158, 11, 0.14); color: #d97706;">
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-              </div>
-              <div>
-                <div class="dash-stat-val" id="statPassRate">0%</div>
-                <div class="dash-stat-lbl">نسبة النجاح (≥50%)</div>
-              </div>
-            </div>
-            <div class="dash-stat-card">
-              <div class="dash-stat-icon" style="background: rgba(14, 165, 233, 0.14); color: #0284c7;">
-                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </div>
-              <div>
-                <div class="dash-stat-val" id="statAvgTime">0 ث</div>
-                <div class="dash-stat-lbl">متوسط الزمن</div>
+          <div class="rs-stats" id="dashStatsGrid">
+            <div class="rs-stat"><b id="statTotalStudents">0</b><span>👥 Students</span></div>
+            <div class="rs-stat"><b id="statAvgScore">0%</b><span>📈 Average</span></div>
+            <div class="rs-stat"><b id="statPassRate">0%</b><span>🏅 Passed</span></div>
+            <div class="rs-stat"><b id="statAvgTime">0s</b><span>⏱ Time</span></div>
+          </div>
+
+          <div class="rs-bar">
+            <button class="btn btn-outline btn-sm" onclick="fetchResultsFromSheet()" title="Reload">↻</button>
+            <button class="btn btn-success btn-sm" onclick="exportResultsToExcel()">⬇ Excel</button>
+            <button class="btn btn-outline btn-sm" onclick="exportResultsToPDF()">⬇ PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="printReports(getSortedFilteredResults())">🖨 Reports</button>
+            <button class="btn btn-wa btn-sm" onclick="openBulkSendModal()">💬 WhatsApp</button>
+            <button class="btn btn-primary btn-sm" onclick="exportGradesFile()">📥 Grades</button>
+            <div class="rs-more">
+              <button class="btn btn-outline btn-sm" onclick="toggleMore(event)">⋯ More</button>
+              <div class="rs-menu" id="rsMenu" onclick="event.stopPropagation()">
+                <button id="btnAnnounceResults" onclick="closeMore();toggleAnnounceResults()">📣 Announce</button>
+                <button onclick="closeMore();printCheatReport()">🕵 Cheating</button>
+                <button onclick="togglePanel('paperModelsCard')">📄 Paper</button>
+                <button class="danger" onclick="closeMore();deleteResultsFromSheet()">🗑 Clear all</button>
               </div>
             </div>
           </div>
 
-          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
-            <button class="btn btn-primary btn-sm" onclick="fetchResultsFromSheet()">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              <span>تحديث النتائج</span>
-            </button>
-            <button class="btn btn-success btn-sm" onclick="exportResultsToExcel()">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>تصدير Excel (.xlsx)</span>
-            </button>
-            <button class="btn btn-accent btn-sm" onclick="exportResultsToPDF()">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>تصدير PDF</span>
-            </button>
-            <button class="btn btn-wa btn-sm" onclick="openBulkSendModal()">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-              <span>إرسال النتائج واتساب جماعي (Open-WA)</span>
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="printReports(getSortedFilteredResults())">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              <span>تقارير الطلاب بالصور (PDF)</span>
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="printCheatReport()">تقرير الغش (PDF)</button>
-        <button class="btn btn-primary btn-sm" id="btnAnnounceResults" onclick="toggleAnnounceResults()">إعلان النتائج للطلاب (مراجعة الإجابات)</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteResultsFromSheet()">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              <span>مسح كل نتائج هذا الامتحان</span>
-            </button>
+          <div class="rs-filters">
+            <input type="text" id="filterSearchInput" placeholder="🔍 Search" oninput="renderResultsTable()" />
+            <select id="filterGroupSelect" onchange="renderResultsTable()"><option value="ALL">All groups</option></select>
+            <select id="sortResultsBy" onchange="renderResultsTable()">
+              <option value="id_asc">↕ ID</option>
+              <option value="score_desc">⬇ Top</option>
+              <option value="score_asc">⬆ Lowest</option>
+              <option value="time_asc">⚡ Fastest</option>
+              <option value="name_asc">🔤 Name</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="togglePanel('rsMoreFilters')">⚙ Filters</button>
+          </div>
+          <div class="rs-more-f" id="rsMoreFilters" hidden>
+            <label>📅 <input type="date" id="filterDateFrom" onchange="renderResultsTable()" /> – <input type="date" id="filterDateTo" onchange="renderResultsTable()" /></label>
+            <label>% <input type="number" id="filterMinScore" min="0" max="100" placeholder="min" oninput="renderResultsTable()" /> – <input type="number" id="filterMaxScore" min="0" max="100" placeholder="max" oninput="renderResultsTable()" /></label>
+            <label>⏱ <input type="number" id="filterMaxTime" min="0" placeholder="max sec" oninput="renderResultsTable()" /></label>
+            <select id="privacyModeSelect" onchange="renderResultsTable()"><option value="show_names">👤 Names</option><option value="hide_names">🙈 Hidden</option></select>
+            <button class="btn btn-outline btn-sm" onclick="resetAdvancedFilters()">↺ Reset</button>
           </div>
 
           <!-- Paper exam versions (printable models with answer keys) -->
-          <div class="card" id="paperModelsCard" style="background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px;">
+          <div class="card rs-paper" id="paperModelsCard" hidden>
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
               <strong style="font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
-                <svg class="ico ico-sm" style="color: var(--primary);" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>نماذج ورقية للطباعة (امتحان القاعة)</span>
+                <span>📄 Paper</span>
               </strong>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <label style="font-size: 0.86rem; font-weight: 700;">عدد النماذج</label>
+                <label style="font-size: 0.86rem; font-weight: 700;">Models</label>
                 <input type="number" id="paperModelCount" min="1" max="26" value="5" style="width: 80px; padding: 7px 10px; text-align: center; font-weight: 800;" />
                 <label style="font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 6px;">
-                  <input type="checkbox" id="paperTwoCols" /> عمودين في الصفحة (ورق أقل)
+                  <input type="checkbox" id="paperTwoCols" /> 2 columns
                 </label>
-                <button class="btn btn-primary btn-sm" onclick="generatePaperModels()">توليد النماذج</button>
-              <button class="btn btn-outline btn-sm" onclick="printBubbleSheet()">ورقة الإجابة (بابل شيت)</button>
-              <button class="btn btn-success btn-sm" onclick="openOmrModal()">تصحيح الورق بالكاميرا</button>
+                <button class="btn btn-primary btn-sm" onclick="generatePaperModels()">⚙ Generate</button>
+              <button class="btn btn-outline btn-sm" onclick="printBubbleSheet()">🫧 Bubble sheet</button>
+              <button class="btn btn-success btn-sm" onclick="openOmrModal()">📷 Scan</button>
               </div>
             </div>
-            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">كل نموذج بيتولد عشوائياً بنفس طريقة امتحان الطالب (نفس توزيع الأسئلة على الدروس). اضغط PDF واختار "حفظ كـ PDF" من نافذة الطباعة.</p>
             <div id="paperModelsList"></div>
           </div>
 
-          <!-- Advanced Filters Bar (Group, Date, Score Range, Max Time, Sort, Search) -->
-          <div class="card" style="background: var(--bg-soft); padding: 14px 16px; margin-bottom: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-              <strong style="font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
-                <svg class="ico ico-sm" style="color: var(--primary);" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                <span>فلترة متقدمة وترتيب النتائج</span>
-              </strong>
-              <button class="btn btn-outline btn-sm" onclick="resetAdvancedFilters()">إعادة ضبط الفلاتر</button>
-            </div>
-
-            <div class="grid-3" style="margin-bottom: 10px;">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">بحث بالاسم أو الكود</label>
-                <input type="text" id="filterSearchInput" placeholder="ابحث بـ T173 أو الاسم..." oninput="renderResultsTable()" />
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">فلترة بالمجموعة</label>
-                <select id="filterGroupSelect" onchange="renderResultsTable()">
-                  <option value="ALL">كل المجموعات</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">ترتيب حسب (Sort By)</label>
-                <select id="sortResultsBy" onchange="renderResultsTable()">
-                  <option value="id_asc">كود الطالب (T1, T173...)</option>
-                  <option value="score_desc">الأعلى درجة</option>
-                  <option value="score_asc">الأقل درجة</option>
-                  <option value="time_asc">الأسرع في إنهاء الامتحان</option>
-                  <option value="name_asc">الترتيب الأبجدي (الاسم)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid-3">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">فلترة بالتاريخ (من / إلى)</label>
-                <div style="display: flex; gap: 6px;">
-                  <input type="date" id="filterDateFrom" onchange="renderResultsTable()" title="من تاريخ" />
-                  <input type="date" id="filterDateTo" onchange="renderResultsTable()" title="إلى تاريخ" />
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">فلترة بالنسب المئوية (%)</label>
-                <div style="display: flex; gap: 6px; align-items: center;">
-                  <input type="number" id="filterMinScore" min="0" max="100" placeholder="من %" oninput="renderResultsTable()" />
-                  <span>-</span>
-                  <input type="number" id="filterMaxScore" min="0" max="100" placeholder="إلى %" oninput="renderResultsTable()" />
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="field-label">الوقت المستغرق (ثانية) والخصوصية</label>
-                <div style="display: flex; gap: 6px;">
-                  <input type="number" id="filterMaxTime" min="0" placeholder="أقصى زمن (ث)" oninput="renderResultsTable()" />
-                  <select id="privacyModeSelect" onchange="renderResultsTable()">
-                    <option value="show_names">إظهار الأسماء</option>
-                    <option value="hide_names">إخفاء الأسماء</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="table-wrap">
+          <div class="table-wrap rs-table">
             <table>
               <thead>
-                <tr>
-                  <th>#</th>
-                  <th>كود الطالب</th>
-                  <th>اسم الطالب</th>
-                  <th>المجموعة</th>
-                  <th>الدرجة</th>
-                  <th>النسبة</th>
-                  <th>الوقت</th>
-                  <th>التاريخ</th>
-                  <th>خروج الصفحة</th>
-                  <th>الحالة</th>
-                  <th>مؤشرات الغش</th>
-                  <th>إجابات الطالب</th>
-                  <th>إجراءات</th>
-                </tr>
+                <tr><th>#</th><th>ID</th><th>Name</th><th>Group</th><th>Score</th><th>%</th><th>Time</th><th>Flags</th><th></th></tr>
               </thead>
               <tbody id="resultsTableBody">
-                <tr><td colspan="13" style="text-align: center; padding: 24px;">اضغط "تحديث النتائج" لعرض البيانات المسجلة.</td></tr>
+                <tr><td colspan="9" class="rs-empty">📭 No results</td></tr>
               </tbody>
             </table>
           </div>
@@ -973,6 +762,7 @@
   <script src="js/omr.js"></script>
   <script src="js/pwa.js"></script>
   <script src="js/ap-import.js"></script>
+  <script src="js/panel.js"></script>
 </body>
 </html>
 

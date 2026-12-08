@@ -14,7 +14,7 @@ async function importAssignmentsFile(file) {
     if (data.format !== 'assignments-portal/exam-bank' || !Array.isArray(data.questions)) throw new Error('هذا الملف ليس من Assignments Portal');
     const sourceKey = data.sourceKey || ('ap_' + Date.now());
     const sourceLabel = data.sourceLabel || 'Assignments Portal';
-    setReport('جاري تجهيز الصور...');
+    setReport('⏳');
     const questions = [];
     for (const q of data.questions) {
       if (!/^[A-D]$/.test(q.correct || '')) continue;
@@ -29,8 +29,8 @@ async function importAssignmentsFile(file) {
     saveConfig();
     renderFormQuotasUI();
     renderQuestionBank();
-    setReport(`<strong>تم استيراد ${questions.length} سؤال من "${escapeXml(sourceLabel)}"</strong><div style="margin-top:4px;">لو استوردت نفس الدرس تاني بيتبدّل القديم بالجديد.</div>`);
-    showToast(`تم استيراد ${questions.length} سؤال من Assignments Portal`);
+    setReport(`<strong>✓ ${questions.length} Q · ${escapeXml(sourceLabel)}</strong>`);
+    showToast(`✓ ${questions.length} Q`);
   } catch (e) {
     setReport(escapeXml(e.message || String(e)));
   }

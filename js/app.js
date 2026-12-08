@@ -749,6 +749,10 @@ async function loadExamByCodeForStudent(overrideCode = null, silent = false) {
       if (!silent) showToast(data.error || 'كود الامتحان غير صحيح');
       return false;
     }
+    if (data.exam.closed && !isAdminAuthenticated) {
+      if (!silent) showToast('الامتحان ده مقفول دلوقتي 🔒');
+      return false;
+    }
     applyFetchedExamBundle(data.exam);
     document.getElementById('studentExamCodeInput').value = rawCode;
     if (!silent) {
@@ -761,123 +765,6 @@ async function loadExamByCodeForStudent(overrideCode = null, silent = false) {
     return false;
   } finally {
     if (btn) btn.disabled = false;
-  }
-}
-
-async function saveCurrentExamToSheet() {
-  const code = document.getElementById('adminExamCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  if (!code) {
-    showToast('يرجى كتابة كود صالح للامتحان (حروف إنجليزية وأرقام)');
-    return;
-  }
-  if (!config.scriptUrl) {
-    showToast('أدخل رابط Google Apps Script في تبويب الإعدادات أولاً');
-    return;
-  }
-
-  config.examCode = code;
-  saveConfig();
-  applyBrandingToUI();
-
-  const btn = document.getElementById('btnSaveExamToCloud');
-  btn.disabled = true;
-  showToast('جاري حفظ ونشر الامتحان على Google Sheet...');
-
-  try {
-    const payload = {
-      action: 'saveExam',
-      token: getAdminToken(),
-      examCode: code,
-      exam: buildFullExamPayload(code)
-    };
-    await fetch(config.scriptUrl, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-
-    const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(code)}`;
-    document.getElementById('examShareLinkBox').innerHTML = `
-      تم إرسال الحفظ للكود <strong>${escapeXml(code)}</strong> ✓<br>
-      رابط مباشر للطلاب بهذا الكود: <span style="user-select:all; direction:ltr; display:inline-block;">${escapeXml(shareUrl)}</span>
-    `;
-    SoundFX.playSuccessChime();
-    showToast(`تم حفظ الامتحان بالكود ${code} ✓`);
-    setTimeout(refreshExamsListFromSheet, 1200);
-  } catch (e) {
-    showToast('حدث خطأ أثناء حفظ الامتحان');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function refreshExamsListFromSheet() {
-  if (!config.scriptUrl) {
-    showToast('أدخل رابط Google Apps Script في الإعدادات أولاً');
-    return;
-  }
-  try {
-    const res = await fetch(`${config.scriptUrl}?action=listExams${adminTokenParam()}`);
-    const data = await res.json();
-    if (handleAuthError(data)) return;
-    if (data.success && Array.isArray(data.exams)) {
-      cloudExamsList = data.exams;
-      renderCloudExamsList();
-    }
-  } catch (e) {
-    showToast('تعذر جلب قائمة الامتحانات');
-  }
-}
-
-function renderCloudExamsList() {
-  const box = document.getElementById('cloudExamsList');
-  if (!cloudExamsList.length) {
-    box.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">لا توجد امتحانات محفوظة على الشيت بعد.</p>';
-    return;
-  }
-  box.innerHTML = cloudExamsList.map((ex) => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(ex.examCode)}`;
-    return `
-      <div class="q-bank-item">
-        <div>
-          <strong style="direction:ltr; display:inline-block;">${escapeXml(ex.examCode)}</strong>
-          — <strong>${escapeXml(ex.examTitle)}</strong>
-          <span class="badge-topic">${escapeXml(ex.examType)}</span>
-          <span class="badge-topic">${Number(ex.questionsCount || 0)} سؤال</span>
-          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px; user-select:all; direction:ltr;">${escapeXml(shareUrl)}</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="loadCloudExamIntoAdmin('${escapeXml(ex.examCode)}')">تحميل للتعديل</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCloudExam('${escapeXml(ex.examCode)}')">حذف</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-async function loadCloudExamIntoAdmin(code) {
-  const ok = await loadExamByCodeForStudent(code, false);
-  if (ok) {
-    document.getElementById('adminExamCodeInput').value = code;
-    populateAdminInputs();
-    showToast(`تم تحميل الامتحان ${code} في لوحة المعلم`);
-  }
-}
-
-async function deleteCloudExam(code) {
-  if (!config.scriptUrl) return;
-  try {
-    await fetch(config.scriptUrl, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'deleteExam', token: getAdminToken(), examCode: code })
-    });
-    showToast(`تم طلب حذف الامتحان ${code}`);
-    setTimeout(refreshExamsListFromSheet, 1000);
-  } catch (e) {
-    showToast('تعذر حذف الامتحان');
   }
 }
 
@@ -908,9 +795,6 @@ function createNewBlankExam() {
   saveConfig();
   applyBrandingToUI();
   populateAdminInputs();
-  document.getElementById('adminExamCodeInput').value = '';
-  document.getElementById('examShareLinkBox').textContent = '';
-  showToast('تم تجهيز امتحان جديد فارغ — أضف الأسئلة ثم احفظه بكود');
 }
 
 /* ---------------- Student registration & exam session ---------------- */
@@ -1131,7 +1015,8 @@ function handleNextQuestion(isAutoAdvance = false) {
 
   document.getElementById('autoSaveStatus').textContent = `✓ تم حفظ الإجابة (${chosen}) تلقائياً`;
 
-  if (session.currentIndex === session.questions.length - 1 || (session.currentIndex + 1) % 3 === 0) {
+  // v5: one "In Progress" save after the first answer (blocks a 2nd attempt); the rest goes with the final submit
+  if (session.currentIndex === 0 && session.questions.length > 1) {
     sendPayloadToSheet('saveStep', false, {
       index: session.currentIndex + 1,
       questionId: q.id,
@@ -1536,11 +1421,6 @@ function populateAdminInputs() {
   document.getElementById('cfgOwaMaxDelay').value = config.owaMaxDelay || 18;
   updateSmsImportStatus();
   document.getElementById('cfgVerifyStudents').checked = !!config.verifyStudents;
-  const ic = config.imageCrop || { l: 10, t: 0, r: 0, b: 0 };
-  document.getElementById('impCropL').value = ic.l || 0;
-  document.getElementById('impCropT').value = ic.t || 0;
-  document.getElementById('impCropR').value = ic.r || 0;
-  document.getElementById('impCropB').value = ic.b || 0;
   renderFormQuotasUI();
   renderQuestionBank();
 }
@@ -1584,7 +1464,7 @@ function renderFormQuotasUI() {
 
   if (!groups.length) {
     container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">لا توجد فورمات أو دروس في البنك حالياً.</p>';
-    document.getElementById('totalDistributedCountPill').textContent = 'إجمالي أسئلة الامتحان: 0';
+    document.getElementById('totalDistributedCountPill').textContent = 'Σ 0 Q';
     return;
   }
 
@@ -1594,10 +1474,10 @@ function renderFormQuotasUI() {
       <div class="form-quota-item">
         <div>
           <strong>${escapeXml(grp.label)}</strong>
-          <span class="badge-topic" style="margin-right: 6px;">متاح: ${grp.questions.length} سؤال</span>
+          <span class="badge-topic" style="margin-right: 6px;">${grp.questions.length} in bank</span>
         </div>
         <div class="quota-input-wrap">
-          <label style="font-size: 0.85rem; font-weight: 700;">عدد الأسئلة:</label>
+          <label style="font-size: 0.85rem; font-weight: 700;">Take</label>
           <input type="number" min="0" max="${grp.questions.length}" data-quota-key="${grp.key}" value="${currentQuota}" oninput="updateDistributedPillPreview()" />
         </div>
       </div>
@@ -1615,7 +1495,7 @@ function updateDistributedPillPreview() {
     const val = input ? Math.max(0, Number(input.value || 0)) : Number(config.formQuotas?.[grp.key] ?? 0);
     total += val > 0 ? Math.min(val, grp.questions.length) : grp.questions.length;
   });
-  document.getElementById('totalDistributedCountPill').textContent = `إجمالي أسئلة الامتحان: ${total}`;
+  document.getElementById('totalDistributedCountPill').textContent = `Σ ${total} Q`;
 }
 
 function saveFormQuotas() {
@@ -1634,17 +1514,6 @@ function saveFormQuotas() {
   applyBrandingToUI();
   updateDistributedPillPreview();
   showToast('تم حفظ توزيع الأسئلة على الفورمات/الدروس ✓');
-}
-
-async function handleQuestionFileUpload(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  try {
-    const raw = await readFileAsDataUrl(file);
-    document.getElementById('newQImgUrl').value = await compressImageDataUrl(raw);
-  } catch (e) {
-    showToast('تعذر قراءة ملف الصورة');
-  }
 }
 
 async function replaceQuestionImage(idx, inputEl) {
@@ -1757,37 +1626,6 @@ function setQuestionCorrect(idx, val) {
   renderQuestionBank();
 }
 
-function addManualQuestion() {
-  const img = document.getElementById('newQImgUrl').value.trim();
-  const correct = document.getElementById('newQCorrect').value;
-  const points = Number(document.getElementById('newQPoints').value || 1);
-  const lessonLabel = document.getElementById('newQLesson').value.trim() || 'أسئلة عامة';
-  const lessonKey = 'lesson_' + lessonLabel.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '_');
-
-  if (!img) {
-    showToast('يرجى رفع صورة السؤال أو إدخال رابطها');
-    return;
-  }
-
-  config.questions.push({
-    id: 'q_' + Date.now(),
-    title: `سؤال ${config.questions.length + 1}`,
-    sourceKey: lessonKey,
-    sourceLabel: lessonLabel,
-    image: img,
-    correct,
-    points
-  });
-
-  saveConfig();
-  applyBrandingToUI();
-  renderFormQuotasUI();
-  renderQuestionBank();
-  document.getElementById('newQImgUrl').value = '';
-  document.getElementById('newQFile').value = '';
-  showToast('تمت إضافة السؤال بنجاح ✓');
-}
-
 function deleteQuestion(index) {
   config.questions.splice(index, 1);
   saveConfig();
@@ -1807,190 +1645,7 @@ function clearAllQuestions() {
   showToast('تم مسح جميع الأسئلة');
 }
 
-function loadSampleQuestions() {
-  config.questions = structuredClone(DEFAULT_CONFIG.questions);
-  config.formQuotas = {};
-  saveConfig();
-  applyBrandingToUI();
-  renderFormQuotasUI();
-  renderQuestionBank();
-  showToast('تم تحميل الأسئلة التجريبية');
-}
-
-function renderQuestionBank() {
-  const listEl = document.getElementById('questionsBankList');
-  document.getElementById('bankCountSpan').textContent = config.questions.length;
-  listEl.innerHTML = '';
-
-  const noImg = config.questions.filter((q) => !hasRealImage(q)).length;
-  const noCorrect = config.questions.filter((q) => !['A', 'B', 'C', 'D'].includes(q.correct)).length;
-  const warnEl = document.getElementById('bankWarnBox');
-  const warnParts = [];
-  if (noImg) warnParts.push(`${noImg} سؤال بدون صورة`);
-  if (noCorrect) warnParts.push(`${noCorrect} سؤال بدون إجابة صحيحة (ستُحسب خطأ لأي طالب)`);
-  warnEl.innerHTML = warnParts.length ? `<div class="bank-warn">تنبيه: ${warnParts.join(' — ')}. عالجها من الأزرار بجانب كل سؤال.</div>` : '';
-
-  config.questions.forEach((q, idx) => {
-    const real = hasRealImage(q);
-    const missingCorrect = !['A', 'B', 'C', 'D'].includes(q.correct);
-    const opts = ['A', 'B', 'C', 'D'].map((l) => `<option value="${l}" ${q.correct === l ? 'selected' : ''}>${l}</option>`).join('');
-    const row = document.createElement('div');
-    row.className = 'q-bank-item';
-    row.innerHTML = `
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <img src="${getSafeImageSrc(q, idx)}" alt="Q${idx + 1}" style="cursor: zoom-in;" onclick="openZoomSrc(this.src)" />
-        <div>
-          <strong>سؤال #${idx + 1}</strong> <span class="badge-topic">${escapeXml(q.sourceLabel || 'عام')}</span>
-          ${real ? '' : '<span class="warn-badge">بدون صورة</span>'}
-          ${missingCorrect ? '<span class="warn-badge">الإجابة الصحيحة غير محددة</span>' : ''}
-          <div style="font-size:0.85rem; margin-top:5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            الإجابة الصحيحة:
-            <select class="mini-select" onchange="setQuestionCorrect(${idx}, this.value)">
-              <option value="" ${missingCorrect ? 'selected' : ''}>— اختر —</option>${opts}
-            </select>
-            | الدرجة: <strong>${q.points || 1}</strong>
-          </div>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        ${real ? `<button class="btn btn-outline btn-sm" onclick="openCropModal(${idx})">قص</button>` : ''}
-        <label class="btn btn-outline btn-sm" style="cursor:pointer;">${real ? 'استبدال' : 'إضافة'} الصورة
-          <input type="file" accept="image/*" hidden onchange="replaceQuestionImage(${idx}, this)" />
-        </label>
-        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${idx})">حذف</button>
-      </div>
-    `;
-    listEl.appendChild(row);
-  });
-}
-
-async function fetchFormImage(formId, itemId, tries = 3) {
-  let lastErr = new Error('no image');
-  for (let t = 0; t < tries; t++) {
-    try {
-      const res = await fetch(`${config.scriptUrl}?action=getImage&formId=${encodeURIComponent(formId)}&itemId=${encodeURIComponent(itemId)}${adminTokenParam()}`);
-      const d = await res.json();
-      if (d.success && isDataUrl(d.image)) return d.image;
-      lastErr = new Error(d.error || 'الصورة لم تُرجَع من السكريبت');
-    } catch (e) {
-      lastErr = e;
-    }
-    await new Promise((r) => setTimeout(r, 700 * (t + 1)));
-  }
-  throw lastErr;
-}
-
 let importBusy = false;
-
-async function importFromGoogleForm() {
-  const url = document.getElementById('googleFormUrlInput').value.trim();
-  const customLabel = document.getElementById('customLessonNameInput').value.trim();
-  const reportEl = document.getElementById('importReport');
-  const btn = document.getElementById('btnImportForm');
-  const setReport = (html) => { reportEl.style.display = 'block'; reportEl.innerHTML = html; };
-
-  if (!config.scriptUrl) {
-    showToast('يرجى إدخال رابط Google Apps Script في الإعدادات أولاً');
-    return;
-  }
-  if (!url) {
-    showToast('يرجى لصق رابط نموذج Google Form');
-    return;
-  }
-  if (importBusy) return;
-  importBusy = true;
-  btn.disabled = true;
-
-  try {
-    setReport('جاري قراءة أسئلة الفورم...');
-    const res = await fetch(`${config.scriptUrl}?action=importForm&formUrl=${encodeURIComponent(url)}${adminTokenParam()}`);
-    const data = await res.json();
-
-    if (!data.success || !Array.isArray(data.questions)) {
-      setReport(`${escapeXml(data.error || 'تعذر استيراد الأسئلة من النموذج')}`);
-      return;
-    }
-    if (!data.questions.length) {
-      setReport('لم يتم العثور على أسئلة اختيار من متعدد في النموذج.');
-      return;
-    }
-
-    const formId = data.formId;
-    const sourceKey = 'form_' + (formId || Date.now());
-    const sourceLabel = customLabel || data.formTitle || 'فورم مستورد';
-
-    const questions = data.questions.map((item) => ({
-      ...item,
-      sourceKey,
-      sourceLabel,
-      image: typeof item.image === 'string' && item.image.length > 20 ? item.image : ''
-    }));
-
-    const previous = new Map((config.questions || []).filter((q) => q.sourceKey === sourceKey).map((q) => [q.id, q]));
-    questions.forEach((q) => {
-      const old = previous.get(q.id);
-      if (!old) return;
-      if (!q.correct && old.correct) q.correct = old.correct;
-      if (!q.image && hasRealImage(old)) q.image = old.image;
-    });
-
-    const importCrop = readImportCrop();
-    config.imageCrop = importCrop;
-
-    const queue = questions.filter((q) => !q.image && q.imageItemId);
-    const totalImgs = queue.length;
-    const failed = [];
-    let done = 0;
-    const worker = async () => {
-      while (queue.length) {
-        const q = queue.shift();
-        try {
-          q.image = await compressImageDataUrl(await fetchFormImage(formId, q.imageItemId), 1000, 0.8, importCrop);
-        } catch (e) {
-          failed.push(q.number);
-        }
-        done++;
-        setReport(`جاري تحميل الصور ${done}/${totalImgs} ...`);
-      }
-    };
-    await Promise.all([worker(), worker(), worker()]);
-
-    for (const q of questions) {
-      if (isDataUrl(q.image)) q.image = await compressImageDataUrl(q.image);
-      q.hasImage = hasRealImage(q);
-    }
-
-    config.questions = (config.questions || []).filter((q) => q.sourceKey !== sourceKey);
-    config.questions.push(...questions);
-    if (config.formQuotas && config.formQuotas[sourceKey] === undefined) {
-      config.formQuotas[sourceKey] = 0;
-    }
-
-    const saved = saveConfig();
-    applyBrandingToUI();
-    renderFormQuotasUI();
-    renderQuestionBank();
-
-    const withImg = questions.filter((q) => q.hasImage).length;
-    const noCorrect = questions.filter((q) => !q.correct).length;
-    const notes = [];
-    if (failed.length) notes.push(`فشل تحميل صور الأسئلة رقم: ${failed.sort((a, b) => a - b).join('، ')}`);
-    (data.warnings || []).slice(0, 12).forEach((w) => notes.push(w));
-
-    setReport(`
-      <strong>تم استيراد ${questions.length} سؤال من "${escapeXml(sourceLabel)}"</strong>
-      <div style="margin-top:4px;">الأسئلة التي لها صورة: <strong>${withImg}</strong> / ${questions.length}
-      ${noCorrect ? ` — بدون إجابة صحيحة: <strong>${noCorrect}</strong>` : ''}</div>
-      ${notes.length ? `<ul>${notes.map((n) => `<li>${escapeXml(n)}</li>`).join('')}</ul>` : ''}
-    `);
-    showToast(`تم استيراد ${questions.length} سؤال (${withImg} بصورة)`);
-  } catch (err) {
-    setReport(`حدث خطأ أثناء الاتصال بـ Google Apps Script: ${escapeXml(err && err.message ? err.message : String(err))}`);
-  } finally {
-    importBusy = false;
-    btn.disabled = false;
-  }
-}
 
 /* ---------------- Results Dashboard, Advanced Filtering & Analytics ---------------- */
 async function fetchResultsFromSheet() {
@@ -2035,7 +1690,7 @@ async function deleteResultsFromSheet(ri) {
   const msg = single
     ? `مسح نتيجة الطالب ${single.studentId} (${single.studentName}) نهائياً؟`
     : `مسح كل نتائج الامتحان (${examCode || examTitle}) نهائياً من Google Sheet؟\nلا يمكن التراجع.`;
-  if (!confirm(msg)) return;
+  if (!(await epAsk({ title: '🗑 Delete', name: msg }))) return;
 
   const pass = '';
 
@@ -2069,7 +1724,7 @@ function populateGroupFilter() {
   const sel = document.getElementById('filterGroupSelect');
   const fromResults = fetchedResults.map((r) => r.groupName).filter(Boolean);
   const groups = [...new Set([...(config.groups || []), ...fromResults])];
-  sel.innerHTML = '<option value="ALL">كل المجموعات</option>';
+  sel.innerHTML = '<option value="ALL">All groups</option>';
   groups.forEach((g) => {
     const opt = document.createElement('option');
     opt.value = g;
@@ -2158,65 +1813,9 @@ function getSortedFilteredResults() {
   return rows;
 }
 
-function updateDashboardStats(rows) {
-  const total = rows.length;
-  document.getElementById('statTotalStudents').textContent = total;
-  if (!total) {
-    document.getElementById('statAvgScore').textContent = '0%';
-    document.getElementById('statPassRate').textContent = '0%';
-    document.getElementById('statAvgTime').textContent = '0 ث';
-    return;
-  }
-  const sumPct = rows.reduce((s, r) => s + Number(r.percentage || 0), 0);
-  const passed = rows.filter((r) => Number(r.percentage || 0) >= 50).length;
-  const sumTime = rows.reduce((s, r) => s + Number(r.timeTakenSec || 0), 0);
-
-  document.getElementById('statAvgScore').textContent = `${Math.round(sumPct / total)}%`;
-  document.getElementById('statPassRate').textContent = `${Math.round((passed / total) * 100)}%`;
-  document.getElementById('statAvgTime').textContent = `${Math.round(sumTime / total)} ث`;
-}
-
 function formatAnswersSummary(ansObj) {
   if (!ansObj || typeof ansObj !== 'object') return '-';
   return Object.values(ansObj).map((a) => `Q${a.questionNumber}:${a.selected}`).join(', ');
-}
-
-function renderResultsTable() {
-  const tbody = document.getElementById('resultsTableBody');
-  const hideNames = document.getElementById('privacyModeSelect').value === 'hide_names';
-  const rows = getSortedFilteredResults();
-
-  updateDashboardStats(rows);
-
-  if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="13" style="text-align: center; padding: 24px;">لا توجد نتائج مطابقة للفلاتر الحالية.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = rows.map((r, idx) => {
-    const ri = fetchedResults.indexOf(r);
-    const rDate = extractResultDateStr(r) || '—';
-    return `
-    <tr>
-      <td>${idx + 1}</td>
-      <td><strong>${escapeXml(r.studentId)}</strong></td>
-      <td>${hideNames ? '••• (مخفي)' : escapeXml(r.studentName)}</td>
-      <td>${escapeXml(r.groupName)}</td>
-      <td><strong>${r.score}</strong> / ${r.totalQuestions}</td>
-      <td><span class="${r.percentage >= 50 ? 'badge-pass' : 'badge-fail'}">${r.percentage}%</span></td>
-      <td>${r.timeTakenSec} ث</td>
-      <td style="font-size: 0.8rem; color: var(--text-muted); direction: ltr;">${escapeXml(rDate)}</td>
-      <td>${r.tabSwitches}</td>
-      <td>${escapeXml(r.status)}</td>
-      <td>${cheatBadgeHtml(r)}</td>
-      <td style="font-size: 0.78rem; color: var(--text-muted);">${escapeXml(formatAnswersSummary(r.answers))}</td>
-      <td>
-        <button class="btn btn-outline btn-sm" onclick="openStudentAnswers(${ri})" title="عرض الإجابات">عرض</button>
-        <button class="btn btn-wa btn-sm" onclick="sendWhatsApp(${ri})" title="إرسال عبر واتساب">WA</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteResultsFromSheet(${ri})" title="مسح نتيجة هذا الطالب">حذف</button>
-      </td>
-    </tr>`;
-  }).join('');
 }
 
 function exportResultsToExcel() {
