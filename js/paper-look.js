@@ -69,8 +69,7 @@ function plSetOpt(k, v) { const o = plOpts(); o[k] = v; localStorage.setItem(PL_
 function plRenderOpts() {
   const box = document.getElementById('plOpts'); if (!box) return;
   const o = plOpts();
-  box.innerHTML = `<div class="pl-sw">${PL_COLORS.map(([id, n, a]) => `<button type="button" class="${o.color === id ? 'on' : ''}" title="${n}" aria-label="${n}" style="--c:${a}" onclick="plSetOpt('color','${id}')"></button>`).join('')}</div>
-    <label><input type="checkbox" ${o.cover ? 'checked' : ''} onchange="plSetOpt('cover',this.checked)"> 📘 Cover</label>
+  box.innerHTML = `<label><input type="checkbox" ${o.cover ? 'checked' : ''} onchange="plSetOpt('cover',this.checked)"> 📘 Cover</label>
     <label><input type="checkbox" ${o.wm ? 'checked' : ''} onchange="plSetOpt('wm',this.checked)"> 💧 Watermark</label>
     <label title="Takes effect on ⚙ Generate"><input type="checkbox" ${o.shch ? 'checked' : ''} onchange="plSetOpt('shch',this.checked)"> 🔀 Choices</label>`;
 }
@@ -114,29 +113,33 @@ function plShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { 
 
 /* ---------- printing ---------- */
 const plEsc = (s) => escapeXml(String(s == null ? '' : s));
+/* v6.1: every model gets its own colour automatically (Omar 2026-12-09): 1 blue, 2 red, 3 green, 4 purple, 5 orange, 6 teal, 7 pink, then again */
+const PL_MODEL_COLORS = PL_COLORS.filter((c) => c[0] !== 'black');
+function plModelColor(m) { const n = Math.max(1, parseInt(m && m.label, 10) || 1); return PL_MODEL_COLORS[(n - 1) % PL_MODEL_COLORS.length]; }
+function plAccStyle(m) { const c = plModelColor(m); return `--acc:${c[2]};--tint:${c[3]}`; }
 function plColors() {
   const o = plOpts();
   const c = PL_COLORS.find((p) => p[0] === o.color) || PL_COLORS[0];
   const [G1, G2] = PL_GRAD[o.color] || PL_GRAD.blue;
   return { o, A: c[2], TINT: c[3], G1, G2, isBlack: c[2] === '#000000' };
 }
-function plQuestionHtml(q, i, P, K) {
+function plQuestionHtml(q, i, P, K, acc) {
   const p = P[String(q.id)];
   const logo = '', num = `<div class="qn">${i + 1}</div>`;
-  if (!p) return `<section class="q qimg blk">${num}${logo}<img class="whole" src="${getSafeImageSrc(q, i)}" alt=""></section>`;
-  const n = p.ch.length, order = q._perm || p.ch.map((_, k) => k);
-  const gc = (k) => `color:color-mix(in srgb,${K.G1} ${Math.round(100 - (n > 1 ? k / (n - 1) : 0) * 100)}%,${K.G2})`;
+  if (!p) return `<section class="q qimg blk" style="${acc}">${num}${logo}<img class="whole" src="${getSafeImageSrc(q, i)}" alt=""></section>`;
+  const order = q._perm || p.ch.map((_, k) => k);
   const chs = order.map((k) => p.ch[k]);
   const plain = (h) => h.replace(/<[^>]*>/g, '');
-  const row = p.tf || (!chs.some((c) => c.img) && Math.max(...chs.map((c) => plain(c.h).length)) <= 14);
-  const ans = `<div class="chs ${row ? 'row' : ''}">${chs.map((c, k) => `<div class="c" style="${gc(k)}"><span class="o">${PL_L(k)}</span><span class="gt">${c.h}</span>${c.img ? `<img src="${c.img}">` : ''}</div>`).join('')}</div>`;
-  return `<section class="q blk">${num}${logo}${p.hard ? `<span class="hlb">${PL_GAUGE}High Level</span>` : ''}
+  const len = Math.max(...chs.map((c) => plain(c.h).length));
+  const cols = p.tf ? 2 : chs.some((c) => c.img) ? Math.min(2, chs.length) : len <= 14 ? chs.length : len <= 38 ? 2 : 1;
+  const ans = `<div class="chs" style="--cols:${cols}">${chs.map((c, k) => `<div class="c"><span class="o">${PL_L(k)}</span><span class="gt">${c.h}</span>${c.img ? `<img src="${c.img}">` : ''}</div>`).join('')}</div>`;
+  return `<section class="q blk" style="${acc}">${num}${logo}${p.hard ? `<span class="hlb">${PL_GAUGE}High Level</span>` : ''}
     ${p.t ? `<div class="qt">${p.t}</div>` : ''}${p.imgs && p.imgs.length ? `<div class="qi">${p.imgs.map((s) => `<img src="${s}">`).join('')}</div>` : ''}${ans}</section>`;
 }
 function plCover(m, qs, K) {
   const marks = qs.reduce((s, q) => s + Number(q.points || 1), 0);
   const mins = Number(config.examDuration || config.duration || 0);
-  return `<div class="page cover"><div class="cv" style="--ih:115mm">
+  return `<div class="page cover" style="${plAccStyle(m)}"><div class="cv" style="--ih:115mm">
 <div class="cv-top"><span class="cv-tag">EXAM${m ? ' · MODEL ' + plEsc(m.label) : ''}</span></div>
 <h1 class="cv-t">${plEsc(config.examTitle || 'Exam')}</h1><div class="cv-s">${qs.length} questions · ${marks} marks${mins ? ` · ${mins} min` : ''}</div>
 <div style="flex:1"></div>
@@ -156,7 +159,7 @@ async function plPrint(title, docs, keyList) {
   // docs: [{ m, qs }] each starts on a new page (with its own cover when Cover is on)
   let pages = '', flow = '';
   docs.forEach((d, di) => {
-    const body = (docs.length > 1 && !K.o.cover ? `<div class="mdlb blk keep">Model ${plEsc(d.m.label)}</div>` : '') + d.qs.map((q, i) => plQuestionHtml(q, i, P, K)).join('');
+    const body = (docs.length > 1 && !K.o.cover ? `<div class="mdlb blk keep" style="background:${plModelColor(d.m)[2]}">Model ${plEsc(d.m.label)}</div>` : '') + d.qs.map((q, i) => plQuestionHtml(q, i, P, K, plAccStyle(d.m))).join('');
     flow += `<div class="doc" data-cover="${K.o.cover ? 1 : 0}" data-i="${di}">${body}</div>`;
   });
   const covers = docs.map((d) => K.o.cover ? plCover(d.m, d.qs, K) : '');
@@ -174,20 +177,21 @@ body{margin:0;font:700 12pt/1.5 Cairo,Arial,sans-serif;color:#000;--a:${K.A};--a
 .wm span{display:block;transform:rotate(-38deg);font:400 54pt/1 "Gochi Hand","Comic Sans MS",cursive;color:rgba(0,0,0,.09);white-space:nowrap}
 ${mathCss}
 .gt{font-weight:800}
-.q{position:relative;border:2.4pt solid transparent;border-radius:5mm;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,${K.G1},${K.G2}) border-box;padding:9pt 14mm;margin:0 0 9pt;text-align:center;break-inside:avoid}
+.q{position:relative;border:2pt solid #000;background:#fff;box-shadow:4pt 4pt 0 var(--acc,#1f4fd8);padding:9pt 14mm;margin:0 4pt 12pt 0;text-align:center;break-inside:avoid}
 .q.qimg{padding:6pt 13mm}.q img.whole{display:block;max-width:100%;max-height:120mm;margin:0 auto}
-.qn{position:absolute;left:3.5mm;top:3.5mm;min-width:17pt;height:19pt;padding:0 4pt;background:#000;color:#fff;border-radius:3.5pt;display:grid;place-items:center;font:400 14pt/1 Lalezar,Cairo}
+.qn{position:absolute;left:3mm;top:3mm;min-width:17pt;height:19pt;padding:0 4pt;background:#000;color:#fff;display:grid;place-items:center;font:400 14pt/1 Lalezar,Cairo}
 .lg{position:absolute;right:3mm;top:3mm;width:15mm}.lg svg{display:block;width:100%}
 .qt{font-weight:800;font-size:12pt}
 .qi{display:flex;flex-wrap:wrap;justify-content:center;gap:8pt;margin:6pt 0 2pt}.qi img{max-width:100%;max-height:62mm}
-.chs{display:flex;flex-direction:column;align-items:center;gap:2pt;margin-top:4pt}.chs.row{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4pt 16pt}
-.chs .c{display:flex;align-items:center;gap:5pt;flex-wrap:nowrap;justify-content:center;max-width:100%}.chs .c .gt{flex:0 1 auto;min-width:0}.chs .c img{margin:0 auto;max-height:30mm;max-width:70mm;display:block}
-.o{flex:none;width:13pt;height:13pt;border-radius:50%;border:1.4pt solid currentColor;display:grid;place-items:center;font:900 7.5pt/1 Cairo,Arial}
+.chs{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:7pt 10pt;margin:8pt auto 2pt;max-width:165mm}
+.chs .c{display:flex;align-items:center;justify-content:center;gap:6pt;border:1.6pt solid #000;background:#fff;box-shadow:2.6pt 2.6pt 0 var(--acc,#1f4fd8);padding:3pt 9pt;min-height:21pt;min-width:0}.chs .c .gt{min-width:0}
+.chs .c img{max-height:30mm;max-width:100%;display:block;margin:0 auto}
+.o{flex:none;width:15pt;height:15pt;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font:800 8.5pt/1 Cairo,Arial}
 .hlb{position:absolute;top:-1pt;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4pt;background:#000;color:#fff;font:400 9.5pt/1.5 Lalezar,Cairo;padding:0 8pt;border-radius:0 0 3pt 3pt}.gauge{width:13pt;height:8.5pt}
 .q:has(.hlb) .qt{margin-top:9pt}
 .mdlb{font:400 13pt/1.4 Lalezar,Cairo;color:#fff;background:#000;padding:0 9pt;border-radius:4pt;letter-spacing:.5pt;display:table;margin:0 auto 8pt}
 .keyh{font:400 22pt Lalezar;margin:0 0 8pt;text-align:center}.kr{border:1.6pt solid #000;border-radius:3mm;padding:5pt 8pt;margin-bottom:6pt}.kr b{font:400 14pt Lalezar;display:block}.kr span{display:flex;flex-wrap:wrap;gap:2pt 12pt}.kr i{font-style:normal}
-${plCoverCss(K.A, K.TINT, K.isBlack)}
+${plCoverCss('var(--acc)', 'var(--tint)', false)}
 @media screen{body{background:#e9e9ee;padding:20px}.page{margin:0 auto 18px;box-shadow:0 4px 30px rgba(0,0,0,.2)}}
 </style></head><body><div id="pages"></div><div id="flow">${flow}<div class="doc" data-cover="0">${keyHtml}</div></div>
 <template id="covers">${covers.map((c) => `<div>${c}</div>`).join('')}</template>
@@ -241,7 +245,7 @@ window.renderPaperModels = renderPaperModels = function () {
   if (!data || !data.models || !data.models.length) { box.innerHTML = '<p class="pl-empty">—</p>'; return; }
   box.innerHTML = `<div class="pl-all"><button class="btn btn-primary btn-sm" onclick="printAllPaperModels()">🖨 All models</button><button class="btn btn-outline btn-sm" onclick="printAllPaperKeys()">🔑 All keys</button></div>` + data.models.map((m, i) => {
     const qs = resolvePaperModel(m), missing = m.ids.length - qs.length, mixed = m.ch && Object.keys(m.ch).length;
-    return `<div class="q-bank-item"><div><strong>Model ${escapeXml(m.label)}</strong> <span class="badge-topic">${qs.length} Q</span>${mixed ? ' <span class="badge-topic">🔀</span>' : ''}${missing ? ` <span style="color:var(--danger,#dc2626);font-weight:700">⚠ ${missing}</span>` : ''}</div>
+    return `<div class="q-bank-item"><div><span class="pl-mc" style="background:${plModelColor(m)[2]}"></span><strong>Model ${escapeXml(m.label)}</strong> <span class="badge-topic">${qs.length} Q</span>${mixed ? ' <span class="badge-topic">🔀</span>' : ''}${missing ? ` <span style="color:var(--danger,#dc2626);font-weight:700">⚠ ${missing}</span>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" onclick="printPaperModel(${i},'questions')">📄 Paper</button><button class="btn btn-success btn-sm" onclick="printPaperModel(${i},'key')">🔑 Key</button><button class="btn btn-outline btn-sm" onclick="printPaperModel(${i},'both')">📄 Both</button></div></div>`;
   }).join('');
 };

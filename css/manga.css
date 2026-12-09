@@ -229,3 +229,4 @@ body.dark-mode .choice-btn.selected{background:#18213d!important}
 @media (max-width:600px){.omr-sheet img{width:100%}.omr-box{padding:14px!important}}
 /* v6: phones: the top buttons wrap instead of pushing the page sideways */
 @media (max-width:600px){.topbar,.topbar>*{flex-wrap:wrap!important;max-width:100%}.top-actions{flex-wrap:wrap!important;gap:6px!important;justify-content:center!important}}
+.pl-mc{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);vertical-align:-2px;margin-inline-end:6px}

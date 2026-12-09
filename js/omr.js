@@ -59,10 +59,11 @@ function buildBubbleSheetSvg(qCount, modelCount) {
 
   // header
   P.push(frame(19, 17, 172, 31));
-  P.push(tag(23, 20.5, 17, 'NAME')); P.push(line(43, 26.5, 66));
-  P.push(tag(23, 30.2, 17, 'GROUP')); P.push(line(43, 36.2, 26));
-  P.push(tag(73, 30.2, 15, 'DATE')); P.push(line(91, 36.2, 18));
-  P.push(tag(23, 39.6, 17, 'SCORE', BLUE)); P.push(`<rect x="43" y="39.4" width="22" height="6.4" fill="#fff" stroke="${INK}" stroke-width="0.45"/>`);
+  P.push(tag(23, 19.5, 17, 'NAME')); P.push(line(43, 25.5, 66));
+  P.push(tag(23, 27.6, 17, 'GROUP')); P.push(line(43, 33.6, 24));
+  P.push(tag(70, 27.6, 10, 'ID')); P.push(line(83, 33.6, 26));
+  P.push(tag(23, 35.7, 17, 'SCORE', BLUE)); P.push(`<rect x="43" y="35.5" width="22" height="6.4" fill="#fff" stroke="${INK}" stroke-width="0.45"/>`);
+  P.push(`<text x="70" y="41.2" font-size="3" font-weight="800" fill="#5b5f6a" ${F}>Date</text>`); P.push(`<line x1="78" y1="41.6" x2="109" y2="41.6" stroke="#5b5f6a" stroke-width="0.3"/>`);
   P.push(`<text x="186" y="26" font-size="6.2" text-anchor="end" fill="${INK}" ${FL}>${escapeXml(config.examTitle || 'Exam')}</text>`);
   P.push(`<text x="186" y="33" font-size="3.3" font-weight="800" text-anchor="end" fill="#5b5f6a" ${F}>Answer Sheet · ${n} Questions</text>`);
   P.push(`<text x="186" y="43.5" font-size="5.4" text-anchor="end" fill="${BLUE}" ${FL}>Mr Omar Abd Alhady</text>`);
