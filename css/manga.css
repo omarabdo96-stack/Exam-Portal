@@ -27,6 +27,8 @@ h1,h2,.hero-card h1,.hero-card h2,#resultStudentTitle{font-family:'Lalezar','Cai
 h3{font-weight:900!important}
 /* top bar */
 .topbar{background:var(--bg-card-solid)!important;border-bottom:4px solid var(--ink)!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}
+.brand-mini img.logo-tile{width:42px;height:42px;max-width:none;padding:0;border:3px solid var(--ink);border-radius:2px;background:#1f4fd8;box-shadow:3px 3px 0 #1f4fd8;object-fit:cover;flex-shrink:0}
+body.dark-mode .brand-mini img.logo-tile{box-shadow:3px 3px 0 #5b84ff}
 .brand-mini span#topBrandName{font-family:'Lalezar','Cairo',sans-serif;font-weight:400;font-size:1.1rem}
 .brand-badge{background:var(--ink)!important;color:var(--bg-card-solid)!important;border-radius:0!important;transform:skewX(-6deg);font-weight:800}
 /* cards = inked panels */

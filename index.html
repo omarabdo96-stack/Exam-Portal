@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>منصة الاختبارات التفاعلية الذكية — Mr / Omar Abd Al Hady</title>
   <!-- Favicon / PC Browser Tab Mini Icon -->
-  <link rel="icon" type="image/png" href="./LOGO_NAME.png" />
-  <link rel="shortcut icon" type="image/png" href="./LOGO_NAME.png" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#1f4fd8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
 
@@ -36,7 +36,7 @@
 
   <header class="topbar">
     <div class="brand-mini">
-      <img id="topLogo" src="./LOGO_NAME.png" alt="Logo" />
+      <img id="topLogo" class="logo-tile" src="./icons/icon-192.png" alt="Logo" />
       <span id="topBrandName">PHYSICS — MR / OMAR ABD AL HADY</span>
       <span class="brand-badge" id="topExamTypeBadge">Quiz</span>
     </div>
@@ -381,7 +381,7 @@
             <label class="field-label">قائمة المجموعات المتاحة للطالب (افصل بين المجموعات بفاصلة `,`)</label>
             <input type="text" id="cfgGroupsList" placeholder="Group A, Group B, Group C" />
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="importFromStudentManagement()">استيراد المجموعات من Student Management</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="smsRefresh()">استيراد المجموعات من Student Management</button>
               <input type="file" id="smsBackupFile" accept=".json,application/json" style="display: none;" onchange="importSmsBackupFile(event)" />
               <span id="smsImportStatus" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;"></span>
             </div>
@@ -746,6 +746,7 @@
   <script src="js/paper-look.js"></script>
   <script src="js/pwa.js"></script>
   <script src="js/ap-import.js"></script>
+  <script src="js/cloud-roster.js"></script>
   <script src="js/panel.js"></script>
 </body>
 </html>
