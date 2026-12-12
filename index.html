@@ -16,9 +16,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
   <link rel="stylesheet" href="css/styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
@@ -55,7 +52,7 @@
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>الرئيسية</span>
       </button>
-      <button class="btn btn-outline btn-sm" id="btnOpenAdmin" onclick="openAdminGate()">
+      <button class="btn btn-outline btn-sm" id="btnOpenAdmin" onclick="enterTeacher()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>لوحة المعلم</span>
       </button>
@@ -250,6 +247,15 @@
         <div class="progress-track">
           <div class="progress-fill" id="examProgressBar"></div>
         </div>
+        <div class="qmap-bar free-only">
+          <button type="button" class="qmap-toggle" onclick="toggleQMap()" aria-controls="qMap">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span>كل الأسئلة</span>
+            <b id="qMapCount" dir="ltr">0/0</b>
+          </button>
+          <span class="qmap-key"><i class="k done"></i>متجاوب <i class="k flag"></i>أراجعه <i class="k"></i>فاضي</span>
+        </div>
+        <div class="qmap free-only" id="qMap"></div>
       </div>
 
       <div class="card question-animate" id="questionCard">
@@ -258,7 +264,7 @@
             <span class="pill" id="qPointsPill" style="margin-bottom: 0;">درجة السؤال: 1</span>
             <span class="badge-topic" id="qTopicBadge"></span>
           </div>
-          <span class="no-back-badge">
+          <span class="no-back-badge per-only">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>اتجاه واحد فقط — لا يوجد رجوع</span>
           </span>
@@ -293,10 +299,19 @@
 
         <div class="save-status" id="autoSaveStatus"></div>
 
-        <button type="button" class="btn btn-primary btn-lg" id="btnNextQuestion" onclick="handleNextQuestion()">
-          <span>السؤال التالي</span>
-          <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        </button>
+        <div class="q-nav">
+          <button type="button" class="btn btn-outline btn-lg free-only" id="btnPrevQuestion" onclick="handlePrevQuestion()">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span>السابق</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-lg q-flag free-only" id="btnFlagQuestion" onclick="toggleFlag()" title="علّم السؤال عشان ترجعله">
+            <span>🚩 أراجعه</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-lg" id="btnNextQuestion" onclick="handleNextQuestion()">
+            <span>السؤال التالي</span>
+            <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -347,6 +362,7 @@
         <div id="tabExams" class="admin-tab">
           <input type="hidden" id="adminExamCodeInput" />
           <div class="ex-cur" id="exCur"></div>
+          <div class="ex-gate" id="exGate"></div>
           <div class="ex-head">
             <h3>📂 Exams <span id="exSync" class="ex-sync"></span></h3>
             <button class="btn btn-primary" onclick="newExamFlow()">➕ New</button>
@@ -414,8 +430,8 @@
               <input type="number" id="cfgTimerValue" min="5" value="10" />
             </div>
             <div class="form-group">
-              <label class="field-label">الحد الأقصى للخروج من الصفحة</label>
-              <input type="number" id="cfgMaxTabSwitches" min="1" max="10" value="2" />
+              <label class="field-label">🚪 Away limit (sec) · 0 = off</label>
+              <input type="number" id="cfgMaxAwaySec" min="0" max="3600" value="0" />
             </div>
           </div>
 
@@ -528,6 +544,7 @@
                 <button id="btnAnnounceResults" onclick="closeMore();toggleAnnounceResults()">📣 Announce</button>
                 <button onclick="closeMore();printCheatReport()">🕵 Cheating</button>
                 <button onclick="togglePanel('paperModelsCard')">📄 Paper</button>
+                <button onclick="closeMore();archiveOldResults()">🗄 Archive</button>
                 <button class="danger" onclick="closeMore();deleteResultsFromSheet()">🗑 Clear all</button>
               </div>
             </div>
@@ -568,7 +585,7 @@
           <div class="table-wrap rs-table">
             <table>
               <thead>
-                <tr><th>#</th><th>ID</th><th>Name</th><th>Group</th><th>Score</th><th>%</th><th>Time</th><th>Flags</th><th></th></tr>
+                <tr><th>#</th><th>ID</th><th>Name</th><th>Group</th><th>Score</th><th>%</th><th>Time</th><th>🚪 Away</th><th>Flags</th><th></th></tr>
               </thead>
               <tbody id="resultsTableBody">
                 <tr><td colspan="9" class="rs-empty">📭 No results</td></tr>
@@ -716,7 +733,7 @@
       <div class="grid-3">
         <div class="form-group"><label class="field-label">كود الامتحان</label><input type="text" id="srCode" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" /></div>
         <div class="form-group"><label class="field-label">كودك (مثال T173)</label><input type="text" id="srId" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" /></div>
-        <div class="form-group"><label class="field-label">آخر 4 أرقام من موبايلك أو اسمك الأول</label><input type="text" id="srCheck" onkeydown="if(event.key==='Enter') loadStudentReview()" /></div>
+        <div class="form-group"><label class="field-label">آخر 4 أرقام من الموبايل اللي سجلت بيه</label><input type="text" id="srCheck" onkeydown="if(event.key==='Enter') loadStudentReview()" /></div>
       </div>
       <button class="btn btn-primary btn-sm" onclick="loadStudentReview()">عرض النتيجة</button>
       <div id="srResult" style="margin-top: 14px;"></div>
@@ -740,14 +757,10 @@
 
   <div class="toast" id="toastBox"></div>
 
+  <!-- students load only these three; the teacher panel's scripts come when the panel is opened (extras.js: loadTeacherScripts) -->
   <script src="js/app.js"></script>
   <script src="js/extras.js"></script>
-  <script src="js/omr.js"></script>
-  <script src="js/paper-look.js"></script>
   <script src="js/pwa.js"></script>
-  <script src="js/ap-import.js"></script>
-  <script src="js/cloud-roster.js"></script>
-  <script src="js/panel.js"></script>
 </body>
 </html>
 
