@@ -538,12 +538,12 @@
             <button class="btn btn-outline btn-sm" onclick="printReports(getSortedFilteredResults())">🖨 Reports</button>
             <button class="btn btn-wa btn-sm" onclick="openBulkSendModal()">💬 WhatsApp</button>
             <button class="btn btn-primary btn-sm" onclick="exportGradesFile()">📥 Grades</button>
+            <button class="btn btn-outline btn-sm" onclick="togglePanel('paperModelsCard')">📄 Paper</button>
             <div class="rs-more">
               <button class="btn btn-outline btn-sm" onclick="toggleMore(event)">⋯ More</button>
               <div class="rs-menu" id="rsMenu" onclick="event.stopPropagation()">
                 <button id="btnAnnounceResults" onclick="closeMore();toggleAnnounceResults()">📣 Announce</button>
                 <button onclick="closeMore();printCheatReport()">🕵 Cheating</button>
-                <button onclick="togglePanel('paperModelsCard')">📄 Paper</button>
                 <button onclick="closeMore();archiveOldResults()">🗄 Archive</button>
                 <button class="danger" onclick="closeMore();deleteResultsFromSheet()">🗑 Clear all</button>
               </div>
@@ -746,7 +746,7 @@
       <div class="omr-bar">
         <label class="btn btn-primary btn-sm"><span>📷 Camera</span><input type="file" accept="image/*" capture="environment" hidden onchange="handleOmrFiles(event)" /></label>
         <label class="btn btn-outline btn-sm"><span>🖼 Photos</span><input type="file" id="omrFileInput" accept="image/*" multiple hidden onchange="handleOmrFiles(event)" /></label>
-        <label class="pl-check"><input type="checkbox" id="omrAutoSave" checked /> ☁ Auto save</label>
+        <button class="btn btn-success btn-sm" id="omrConfirmAll" hidden onclick="omrConfirmAll()">✓ Confirm all</button>
       </div>
       <div id="omrBatchStatus" class="omr-status"></div>
       <div id="omrSheetsBox"></div>

@@ -267,3 +267,19 @@ body.exam-free-nav .qmap[hidden]{display:none!important}
 .rs-late{display:inline-block;border:2px solid #d93025;color:#d93025;font-size:.72rem;font-weight:800;padding:0 4px;margin-inline-start:4px}
 .ep-ask-f input[type=datetime-local]{direction:ltr}
 .badge-topic:empty{display:none!important}
+
+/* v7 scan: read answers you can fix before ✓ Confirm */
+.omr-ans{margin:8px 0}
+.omr-ans-h{font-weight:800;font-size:.8rem;color:var(--text-muted)}
+.omr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:6px}
+.omr-q{display:flex;align-items:center;justify-content:space-between;gap:2px;border:2px solid var(--ink)!important;border-radius:0!important;background:var(--bg-card-solid);color:var(--ink);padding:1px 5px!important;font:800 .8rem/1.4 'IL','Cairo',sans-serif;cursor:pointer;min-height:0!important;box-shadow:none!important}
+.omr-q i{font-style:normal;font-size:.66rem;color:var(--text-muted)}
+.omr-q.ok{background:#e7f6ee;color:#0f7a45}
+.omr-q.bad{background:#fdecee;color:#c0262d}
+.omr-q.blank{background:var(--bg-card-solid);color:var(--text-muted)}
+.omr-q.multi{background:rgba(255,122,26,.18);color:#b45309;border-color:var(--orange)!important}
+.omr-q.fixed{outline:3px solid var(--primary);outline-offset:-5px}
+.omr-q.crossed::after{content:'✗';font-size:.6rem;color:var(--primary)}
+.omr-pick{max-width:360px}
+.omr-pick-row{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.omr-pick-row .btn{min-width:48px;font-size:1.1rem}
