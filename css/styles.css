@@ -1,3 +1,4 @@
+@font-face{font-family:'IL';src:url(data:font/woff2;base64,d09GMgABAAAAAAQwABQAAAAACbwAAAPFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqP0hWQVJSP01WQVI7BmA/U1RBVIEcJyYAPC9cEQgKXGQwgW4BNgIkAwwLCAAEIAWHPAcgG2IIERWku1F8kWCbZu1wr7A7pIScPkNdzZq/0/Q99nj4f7vn3efOPHxIbhmizEofd2ZJfwhpuel8tM1JKh8xSyPNPSOH2PE26X9Zf5wB8POX02ss20Ddq42RZXC2hrUGtj2ak/DADuNvjakdlUichYFJttlygq8CYQ0TGceQESv6fNJIoDIghCSEQEWNNRWjx06erSyH+4CQt632krKqm1fs3qp+9F0IUBuTHMTKAi2F7GMfgz5HhzM+nMwvC+mv9h2PjJkDIUtCgLKk8a7dO3fBnq2rd+GhrhAHBIIbeaoTTyuQHk3zMalREkv1j0QhgPHr5L/hYxNszn659znZkQgBcSG9gOYyIZQl1FZGa2nfuvW7Axt2r9gcZaG6xtrrb7TpFlsvIMLXCIgUnZEhRRZPk95HQORxxYBCms9oMegoZc1jMyFFBV4tQCh97GP/+GMwVFfjjeaazuiu07fDDYeEDLVlArXl2qMoF5IJNt8H73T/7fsEIFBdEmorKc+P5GviabLmECJw2hPRmchCKJETV4gCaT5RNHs5SgCeMcR9qoEMFJHQAI0AOSBE5SqVolKhYlRRMa+k0qPfFoVK+f6XKlXSb+zS6kvHNqxv7T2r18huU2ePbt6mTcuJQCBkaCwDLUFnax+p/WP71etr0DypNhzDHUz45VIxkhJnAzkrCvVHuddf+wtHGmt8RPHqlau9gl7t867f+a7rgeLF8xcHhAM65n2/9W3fA3BoKmlqbNqk6oXrcsKObT35z3//OXLgQLp35eSB/J8jGnC4aqPKN85hPVsGDR4zxpiIPSrVlXv3uCCo0KL6jTOMDW0ZNX7OHHPInqo0SowZPJAeephAMvKN2V9cVm3w1XKWnYD/ptdfA/+vevmEzxQLFbKHUJRA8B2kQpdi+1MbTihaZ6manvGwflE0WiCzWsk4uQAAuUBNf8lEXgF3GBB6uwNJ1egOmbkxFHKj43koaBi/QNHwuIRX1Tf1jAoqp/UQaqfdkFRMD49kA+XIu0zPQkH19CIUldPrUFIzvakrm77er4KK6QejiNj/WZkXgnhOxZvt/QPyKIBMRV12HDuy+ffAGsjLeEMnJ/gJcmFYQSJQ95CiQMaJUgjR84lt52VMVcZWgq0nI7P5EDZLoUxwO8oWj1l4zG7x6kTszf1O2UTMsxzHDU/n0zKE9ySkTDBpCDfdCcS+erK83Mm8Q83YeV0sIsRuKZWmTOwKB2vRjfwN74xdwhssOjhke9YR0lK2d2jLGTapkBjSrm1FlODDbthG3RjuNwUAAA==) format('woff2');font-weight:100 900;font-style:normal;unicode-range:U+49,U+6C;size-adjust:105%}
 :root {
   --bg-app: #f0f4f9;
   --bg-card: rgba(255, 255, 255, 0.92);
@@ -74,7 +75,7 @@ body.dark-mode.theme-comprehensive {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Cairo', sans-serif;
+  font-family: 'IL','Cairo', sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
