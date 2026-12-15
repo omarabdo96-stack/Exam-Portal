@@ -283,3 +283,9 @@ body.exam-free-nav .qmap[hidden]{display:none!important}
 .omr-pick{max-width:360px}
 .omr-pick-row{display:flex;gap:8px;justify-content:center;margin:12px 0}
 .omr-pick-row .btn{min-width:48px;font-size:1.1rem}
+
+/* v15b: the 3 bottom buttons share one row (styles.css gives .btn-lg width:100%, which pushed "next" off the screen above 520px) + hand-in button always visible */
+.q-nav .btn{width:auto!important;min-width:0}
+.qmap-submit{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);background:var(--orange,#ff7a1a);color:#111;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-weight:900;font-size:.95rem;cursor:pointer;min-height:44px;font-family:inherit}
+.qmap-submit:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+@media(max-width:520px){.qmap-submit{flex:1 1 100%;justify-content:center;order:3}}
