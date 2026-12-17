@@ -247,6 +247,7 @@ body.protected-mode {
 }
 .screen.active {
   display: block;
+  opacity: 1; /* visible even when the device turns animations off (Windows "Animation effects" off) */
   animation: screenFadeSlide 0.52s var(--ease-spring) forwards;
 }
 
