@@ -224,6 +224,8 @@ body.dark-mode .choice-btn.selected{background:#18213d!important}
 .omr-chip.ok{color:#0f9d58}.omr-chip.bad{color:#d93025}.omr-chip.blue{color:var(--primary)}
 .omr-warn{font-weight:800;color:#b45309;border-inline-start:4px solid var(--orange);padding:2px 8px;margin:6px 0;background:rgba(255,122,26,.1)}
 .omr-done{font-weight:800;color:#0f9d58;margin:4px 0}
+.omr-miss{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+tr.omr-notup td{background:rgba(220,38,38,.07)}
 .omr-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 @media (max-width:600px){.omr-fields{grid-template-columns:1fr 1fr}.omr-fields label:nth-child(2){grid-column:1/-1;order:-1}.pl-step{flex:1 1 100%}}
 .omr-box{width:100%;max-width:min(980px,calc(100vw - 20px))!important;box-sizing:border-box;text-align:left}
