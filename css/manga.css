@@ -289,3 +289,6 @@ body.exam-free-nav .qmap[hidden]{display:none!important}
 .qmap-submit{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);background:var(--orange,#ff7a1a);color:#111;box-shadow:3px 3px 0 var(--ink);padding:6px 14px;font-weight:900;font-size:.95rem;cursor:pointer;min-height:44px;font-family:inherit}
 .qmap-submit:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 @media(max-width:520px){.qmap-submit{flex:1 1 100%;justify-content:center;order:3}}
+/* v21: ⭐ High Level row in 🎯 Per lesson (fixed % of the whole exam) */
+.form-quota-item.hl-quota{border:3px solid var(--orange,#ff7a1a)}
+.form-quota-item.hl-quota .quota-input-wrap input{width:70px}
