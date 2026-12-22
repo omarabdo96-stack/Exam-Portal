@@ -203,15 +203,16 @@
         </p>
 
         <ul class="rules-list">
-          <li><strong>عرض سؤال بسؤال دون رجوع:</strong> بمجرد الضغط على "السؤال التالي" يتم تسجيل إجابتك ولا يمكنك العودة للسؤال السابق.</li>
+          <li data-nav="per"><strong>سؤال بسؤال من غير رجوع:</strong> بعد ما تدوس "السؤال التالي" مش هتقدر ترجع للسؤال اللي قبله.</li>
+          <li data-nav="free"><strong>تقدر ترجع لأي سؤال:</strong> تقدر ترجع لأي سؤال وتغيّر إجابتك لحد ما تدوس "تسليم الامتحان".</li>
           <li><strong>حفظ تلقائي لحظي:</strong> تُسجل إجاباتك أولاً بأول لضمان عدم ضياعها عند حدوث أي مشكلة في الاتصال.</li>
-          <li><strong>مراقبة الخروج من الصفحة:</strong> الخروج المتكرر من نافذة الامتحان يُسجل كتنبيه وقد يؤدي لإنهاء الامتحان تلقائياً.</li>
+          <li><strong>مراقبة الخروج من الصفحة:</strong> أي خروج من صفحة الامتحان بيتسجل ومدته بتظهر للمستر.</li>
           <li><strong>الالتزام بالوقت:</strong> يُسلّم الامتحان تلقائياً فور انتهاء الوقت المحدد.</li>
         </ul>
 
         <label class="agree-box">
           <input type="checkbox" id="agreeRulesCheckbox" onchange="toggleStartExamBtn()" />
-          <span>أقر بأنني قرأت التعليمات وأعلم أنه لا يمكن الرجوع إلى الأسئلة السابقة بعد الانتقال منها.</span>
+          <span>قرأت التعليمات وهلتزم بيها.</span>
         </label>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -730,7 +731,7 @@
       <div class="grid-3">
         <div class="form-group"><label class="field-label">كود الامتحان</label><input type="text" id="srCode" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" /></div>
         <div class="form-group"><label class="field-label">كودك (مثال T173)</label><input type="text" id="srId" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" /></div>
-        <div class="form-group"><label class="field-label">آخر 4 أرقام من الموبايل اللي سجلت بيه</label><input type="text" id="srCheck" onkeydown="if(event.key==='Enter') loadStudentReview()" /></div>
+        <div class="form-group"><label class="field-label">اسمك الأول (لو امتحنت ورقي: آخر 4 أرقام من موبايلك)</label><input type="text" id="srCheck" onkeydown="if(event.key==='Enter') loadStudentReview()" /></div>
       </div>
       <button class="btn btn-primary btn-sm" onclick="loadStudentReview()">عرض النتيجة</button>
       <div id="srResult" style="margin-top: 14px;"></div>
