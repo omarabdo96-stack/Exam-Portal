@@ -294,3 +294,33 @@ body.exam-free-nav .qmap[hidden]{display:none!important}
 /* v21: ⭐ High Level row in 🎯 Per lesson (fixed % of the whole exam) */
 .form-quota-item.hl-quota{border:3px solid var(--orange,#ff7a1a)}
 .form-quota-item.hl-quota .quota-input-wrap input{width:70px}
+
+/* v28: 🔍 Check (teacher) + solve my mistakes again (student) */
+.chk-box{max-width:620px!important}
+.chk-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chk-list{display:grid;gap:8px;margin-bottom:14px}
+.chk-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:3px solid var(--ink);padding:8px 12px;background:var(--bg-card-solid)}
+.chk-m{flex:none;width:30px;height:30px;display:grid;place-items:center;font-weight:900;color:#fff;background:#0b7a43}
+.chk-row.warn .chk-m{background:#b35100}.chk-row.bad .chk-m{background:#d93025}.chk-row.off .chk-m{background:#5b6472}
+.chk-row.bad{border-color:#d93025}.chk-row.warn{border-color:#b35100}
+.chk-t{flex:1;min-width:190px}
+.chk-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chk-h span{font-weight:700;color:var(--text-muted);font-size:.88rem}
+.chk-t p{margin:3px 0 0;font-weight:700;font-size:.9rem;text-align:right;overflow-wrap:anywhere}
+#prNext[hidden],#prTell[hidden],#srItems[hidden]{display:none!important}
+.pr-offer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.pr-offer span{font-weight:700;color:var(--text-muted);font-size:.9rem}
+.pr-card{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--primary);padding:12px;margin-bottom:14px;background:var(--bg-card-solid);color:var(--text-main)}
+.pr-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pr-card img{width:100%;height:auto;display:block;cursor:zoom-in;background:#fff}
+.pr-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 6px}
+.pr-opt{min-height:48px;font:900 1.15rem Arial,sans-serif;border:3px solid var(--ink);background:var(--bg-card-solid);color:var(--text-main);cursor:pointer}
+.pr-opt:disabled{cursor:default;opacity:.55}
+.pr-opt.ok{background:#0b7a43;border-color:#0b7a43;color:#fff;opacity:1}
+.pr-opt.bad{background:#d93025;border-color:#d93025;color:#fff;opacity:1}
+.pr-opt:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.pr-msg{min-height:1.6em;margin:0 0 8px;font-weight:800}
+.pr-msg.ok{color:#0b7a43}.pr-msg.bad{color:#d93025}
+body.dark-mode .pr-msg.ok{color:#4ade80}body.dark-mode .pr-msg.bad,body.dark-mode .chk-row.bad p{color:#ff8a80}
+.pr-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.pr-done p{margin:6px 0 12px;font-weight:700}
