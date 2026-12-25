@@ -48,11 +48,11 @@
       <button class="icon-toggle-btn" id="btnToggleDark" onclick="toggleDarkMode()" title="تبديل الوضع الليلي / النهاري" aria-label="Dark Mode">
         <svg class="ico" id="darkModeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
-      <button class="btn btn-outline btn-sm" id="btnGoHome" onclick="switchScreen('welcomeScreen')">
+      <button class="btn btn-outline btn-sm" id="btnGoHome" aria-label="الرئيسية" onclick="switchScreen('welcomeScreen')">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>الرئيسية</span>
       </button>
-      <button class="btn btn-outline btn-sm" id="btnOpenAdmin" onclick="enterTeacher()">
+      <button class="btn btn-outline btn-sm" id="btnOpenAdmin" aria-label="لوحة المعلم" onclick="enterTeacher()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>لوحة المعلم</span>
       </button>
@@ -62,37 +62,39 @@
   <main class="container" id="mainContainer">
 
     <section id="welcomeScreen" class="screen active">
-      <!-- TOP CARD: Exam Code & Student Registration (Swapped to Top) -->
-      <div class="card">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
-          <div style="width: 38px; height: 38px; border-radius: 11px; background: rgba(37, 99, 235, 0.12); color: var(--primary); display: grid; place-items: center;">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          </div>
-          <div>
-            <h2 style="font-size: 1.18rem; font-weight: 900; line-height: 1.2;">كود الامتحان وتسجيل بيانات الطالب</h2>
-            <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">أدخل كود الامتحان وبياناتك بدقة لبدء الاختبار</span>
+      <!-- v31: Take Exam / Review Exam, then one step at a time (js/start.js) -->
+      <ol class="st-bar" aria-label="خطوات الدخول" data-step="code info" hidden><li><span>1</span>الكود</li><li><span>2</span>بياناتك</li><li><span>3</span>التعليمات</li><li><span>4</span>الامتحان</li></ol>
+      <div class="card st-card">
+        <div data-step="home">
+          <img id="welcomeLogo" class="st-logo" src="./LOGO_NAME.png" alt="Mr Omar Abd Alhady" />
+          <div class="st-doors" dir="ltr">
+            <button type="button" class="st-door go" id="doorTake" onclick="stTake()">
+              <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 37l2.500-10L29 7.500l7.500 7.500L17 34.500z"/><path d="M24 12.500l7.500 7.500M9.500 27l7.500 7.500"/></svg>
+              <span><b>Take Exam</b><small dir="rtl">أداء الامتحان</small></span><i aria-hidden="true">➜</i>
+            </button>
+            <button type="button" class="st-door" id="doorReview" onclick="openStudentReviewModal()">
+              <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 6h22v14M7 6v32h13"/><path d="M13 14h10M13 21h7M13 28h4"/><circle cx="29" cy="29" r="7"/><path d="M34 34l5 5"/></svg>
+              <span><b>Review Exam</b><small dir="rtl">مراجعة الامتحان بعد إعلان النتيجة</small></span><i aria-hidden="true">➜</i>
+            </button>
           </div>
         </div>
 
-        <div class="exam-code-bar">
-          <div style="flex: 1; min-width: 210px;">
-            <label class="field-label">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-              <span>كود الامتحان (Exam Code)</span>
-            </label>
-            <div class="input-icon-wrap ltr-field">
+        <p class="st-msg" id="stMsg" role="alert" hidden></p>
+        <div data-step="code" hidden>
+          <h2 class="st-h">اكتب كود الامتحان</h2>
+          <p class="st-sub">الكود اللي وصلك من التيم.</p>
+          <label class="field-label" for="studentExamCodeInput">كود الامتحان</label>
+          <div class="input-icon-wrap ltr-field">
               <svg class="ico input-lead-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <input type="text" id="studentExamCodeInput" class="code-input" placeholder="مثال: KIN01 أو MID1" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" onkeydown="if(event.key==='Enter'){event.preventDefault();loadExamByCodeForStudent();}" />
+              <input type="text" id="studentExamCodeInput" class="code-input" placeholder="مثال: KIN01 أو MID1" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" onkeydown="if(event.key==='Enter'){event.preventDefault();stCodeNext();}" />
             </div>
-            <span class="field-hint">اكتب كود الامتحان الذي أرسله المعلم واضغط "تحميل الامتحان" لجلب الأسئلة والإعدادات.</span>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnLoadExamByCode" onclick="loadExamByCodeForStudent()">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>تحميل الامتحان</span>
-          </button>
+          <button type="button" class="btn btn-primary btn-lg st-next" id="btnLoadExamByCode" onclick="stCodeNext()"><span>التالي</span><svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+          <button type="button" class="st-link" onclick="stStep('home')">رجوع</button>
         </div>
 
-        <form id="studentRegForm" onsubmit="handleStudentRegister(event)">
+        <form id="studentRegForm" data-step="info" hidden onsubmit="handleStudentRegister(event)">
+          <h2 class="st-h">اكتب بياناتك</h2>
+          <p class="st-sub">الامتحان: <b id="stExamName"></b></p>
           <div class="grid-2">
             <div class="form-group">
               <label class="field-label">
@@ -140,24 +142,18 @@
 
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg">
-            <span>الانتقال إلى تعليمات الامتحان</span>
-            <svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          </button>
+          <button type="submit" class="btn btn-primary btn-lg st-next"><span>التالي</span><svg class="ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+          <button type="button" class="st-link" onclick="stStep('code')">رجوع لكود الامتحان</button>
         </form>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top: 12px; width: 100%;" onclick="openStudentReviewModal()">مراجعة نتيجتي وإجاباتي (بعد إعلان النتيجة)</button>
       </div>
+    </section>
 
-      <!-- BOTTOM CARD: Exam Details & Branding (Swapped to Bottom) -->
-      <div class="card hero-card">
-        <img id="welcomeLogo" class="hero-logo" src="./LOGO_NAME.png" alt="Exam Logo" />
-        <div id="welcomeExamTypePill" class="pill">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>اختبار قصير (Quiz)</span>
-        </div>
-        <h1 class="exam-title" id="welcomeExamTitle">اختبار الفيزياء — الحركة والقوى</h1>
-        <p class="subtitle" id="welcomeExamDesc">أجب عن الأسئلة المصورة بدقة. يتم حفظ إجابتك تلقائياً بعد كل سؤال ولا يمكن الرجوع للسؤال السابق.</p>
-
+    <section id="instructionsScreen" class="screen">
+      <ol class="st-bar" aria-label="خطوات الدخول"><li><span>1</span>الكود</li><li><span>2</span>بياناتك</li><li><span>3</span>التعليمات</li><li><span>4</span>الامتحان</li></ol>
+      <div class="card st-card">
+        <div id="welcomeExamTypePill" class="pill"><span>Quiz</span></div>
+        <h1 class="st-h" id="welcomeExamTitle">اختبار الفيزيكس: الحركة والقوى</h1>
+        <p class="st-sub" id="welcomeExamDesc"></p>
         <div class="meta-strip">
           <div class="meta-box">
             <div class="label">
@@ -188,27 +184,18 @@
             <div class="val">Image MCQ (A, B, C, D)</div>
           </div>
         </div>
-      </div>
-    </section>
+        <h2 class="st-h st-rules-h">التعليمات</h2>
+        <p class="st-sub" id="customInstructionsText"></p>
 
-    <section id="instructionsScreen" class="screen">
-      <div class="card">
-        <div class="pill">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <span>تعليمات هامة قبل البدء</span>
-        </div>
-        <h2 style="font-size: 1.4rem; font-weight: 900; margin-bottom: 10px;">قواعد وإرشادات أداء الاختبار</h2>
-        <p style="color: var(--text-muted);" id="customInstructionsText">
-          اقرأ كل سؤال في الصورة بتركيز ثم اختر الإجابة المناسبة (Option A, B, C, D).
-        </p>
-
-        <ul class="rules-list">
-          <li data-nav="per"><strong>سؤال بسؤال من غير رجوع:</strong> بعد ما تدوس "السؤال التالي" مش هتقدر ترجع للسؤال اللي قبله.</li>
-          <li data-nav="free"><strong>تقدر ترجع لأي سؤال:</strong> تقدر ترجع لأي سؤال وتغيّر إجابتك لحد ما تدوس "تسليم الامتحان".</li>
-          <li><strong>حفظ تلقائي لحظي:</strong> تُسجل إجاباتك أولاً بأول لضمان عدم ضياعها عند حدوث أي مشكلة في الاتصال.</li>
-          <li><strong>مراقبة الخروج من الصفحة:</strong> أي خروج من صفحة الامتحان بيتسجل ومدته بتظهر للمستر.</li>
-          <li><strong>الالتزام بالوقت:</strong> يُسلّم الامتحان تلقائياً فور انتهاء الوقت المحدد.</li>
-        </ul>
+        <ol class="rules-list st-rules">
+          <li><strong>محاولة واحدة بس</strong><small>بعد التسليم مش هتقدر تدخل الامتحان تاني.</small></li>
+          <li data-nav="free"><strong>الوقت بيبدأ أول ما تدوس "بدء الامتحان"</strong><small>ومش بيقف لو خرجت. لما يخلص، الامتحان بيتسلم لوحده.</small></li>
+          <li data-nav="per"><strong>كل سؤال ليه وقت</strong><small>لما وقت السؤال يخلص، بتتنقل للسؤال اللي بعده لوحدك.</small></li>
+          <li data-nav="per"><strong>سؤال بسؤال من غير رجوع</strong><small>بعد ما تدوس "السؤال التالي" مش هتقدر ترجع للسؤال اللي قبله.</small></li>
+          <li data-nav="free"><strong>تقدر ترجع لأي سؤال</strong><small>وتغيّر إجابتك لحد ما تدوس "تسليم الامتحان".</small></li>
+          <li><strong>ما تخرجش من صفحة الامتحان</strong><small>أي خروج بيتسجل ومدته بتظهر للمستر.</small></li>
+          <li><strong>إجاباتك بتتحفظ لوحدها</strong><small>لو الصفحة قفلت أو النت قطع، افتح نفس اللينك وكمّل.</small></li>
+        </ol>
 
         <label class="agree-box">
           <input type="checkbox" id="agreeRulesCheckbox" onchange="toggleStartExamBtn()" />
@@ -216,12 +203,12 @@
         </label>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button class="btn btn-outline" onclick="switchScreen('welcomeScreen')">
+          <button class="btn btn-outline" onclick="stBackToInfo()">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             <span>تعديل البيانات</span>
           </button>
           <button class="btn btn-primary" id="btnStartExam" disabled style="flex: 1;" onclick="startExamSession()">
-            <span>بدء الامتحان الآن</span>
+            <span>بدء الامتحان</span>
             <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           </button>
         </div>
@@ -725,15 +712,15 @@
   <div class="modal-backdrop" id="studentReviewModal" onclick="if(event.target===this) closeStudentReviewModal()">
     <div class="modal-box" style="max-width: 820px;" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <strong style="font-size: 1.05rem;">مراجعة نتيجتي وإجاباتي</strong>
+        <strong class="st-h" style="margin:0">Review Exam</strong>
         <button class="btn btn-outline btn-sm" onclick="closeStudentReviewModal()">إغلاق</button>
       </div>
-      <div class="grid-3">
-        <div class="form-group"><label class="field-label">كود الامتحان</label><input type="text" id="srCode" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" /></div>
-        <div class="form-group"><label class="field-label">كودك (مثال T173)</label><input type="text" id="srId" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" /></div>
-        <div class="form-group"><label class="field-label">اسمك الأول (لو امتحنت ورقي: آخر 4 أرقام من موبايلك)</label><input type="text" id="srCheck" onkeydown="if(event.key==='Enter') loadStudentReview()" /></div>
+      <div class="grid-3 st-rev">
+        <div class="form-group"><label class="field-label" for="srCode"><i>1</i> كود الامتحان</label><input type="text" id="srCode" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')" /></div>
+        <div class="form-group"><label class="field-label" for="srId"><i>2</i> كودك (مثال T173)</label><input type="text" id="srId" style="direction:ltr;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" /></div>
+        <div class="form-group"><label class="field-label" for="srCheck"><i>3</i> اسمك الأول (لو امتحنت ورقي: آخر 4 أرقام من موبايلك)</label><input type="text" id="srCheck" onkeydown="if(event.key==='Enter') loadStudentReview()" /></div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="loadStudentReview()">عرض النتيجة</button>
+      <button class="btn btn-primary btn-lg st-next" onclick="loadStudentReview()">عرض النتيجة</button>
       <div id="srResult" style="margin-top: 14px;"></div>
     </div>
   </div>
@@ -758,6 +745,7 @@
   <!-- students load only these three; the teacher panel's scripts come when the panel is opened (extras.js: loadTeacherScripts) -->
   <script src="js/app.js"></script>
   <script src="js/extras.js"></script>
+  <script src="js/start.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>
